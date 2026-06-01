@@ -21,19 +21,28 @@ interface BucketRow {
   last_sent_at: string | null;
 }
 
-function todayInTz(tz: string): string {
-  return formatInTimeZone(new Date(), tz, "yyyy-MM-dd");
+function dateInTz(d: Date, tz: string): string {
+  return formatInTimeZone(d, tz, "yyyy-MM-dd");
 }
 
-function windowBoundsToday(tz: string, startHHmm: string, endHHmm: string): { start: Date; end: Date } {
-  const date = todayInTz(tz);
+function todayInTz(tz: string): string {
+  return dateInTz(new Date(), tz);
+}
+
+/**
+ * Compute the send window bounds for the calendar day that `now` falls in
+ * within `tz`. Pure function — same inputs always produce the same output —
+ * so unit tests can pass a fixed `now` and not depend on the system clock.
+ */
+function windowBoundsFor(now: Date, tz: string, startHHmm: string, endHHmm: string): { start: Date; end: Date } {
+  const date = dateInTz(now, tz);
   const start = fromZonedTime(`${date}T${startHHmm}:00`, tz);
   const end = fromZonedTime(`${date}T${endHHmm}:00`, tz);
   return { start, end };
 }
 
 export function isWithinSendWindow(now: Date, tz: string, startHHmm: string, endHHmm: string): boolean {
-  const { start, end } = windowBoundsToday(tz, startHHmm, endHHmm);
+  const { start, end } = windowBoundsFor(now, tz, startHHmm, endHHmm);
   return now >= start && now <= end;
 }
 
@@ -130,7 +139,8 @@ export const rateLimiter = {
     const now = new Date();
 
     if (!isWithinSendWindow(now, cfg.SEND_WINDOW_TZ, cfg.SEND_WINDOW_START, cfg.SEND_WINDOW_END)) {
-      const { start, end } = windowBoundsToday(
+      const { start, end } = windowBoundsFor(
+        now,
         cfg.SEND_WINDOW_TZ,
         cfg.SEND_WINDOW_START,
         cfg.SEND_WINDOW_END
@@ -198,7 +208,7 @@ export const rateLimiter = {
   async nextSendTime(orgId: string, channel: CommChannel): Promise<Date> {
     const cfg = loadConfig();
     const now = new Date();
-    const { end } = windowBoundsToday(cfg.SEND_WINDOW_TZ, cfg.SEND_WINDOW_START, cfg.SEND_WINDOW_END);
+    const { end } = windowBoundsFor(now, cfg.SEND_WINDOW_TZ, cfg.SEND_WINDOW_START, cfg.SEND_WINDOW_END);
     const date = todayInTz(cfg.SEND_WINDOW_TZ);
     const bucket = (await readBucket(orgId, channel, date)) ?? {
       org_id: orgId,
