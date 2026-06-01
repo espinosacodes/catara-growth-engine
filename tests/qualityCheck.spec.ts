@@ -103,10 +103,18 @@ Estimo unas 6 horas al mes que podría recuperar.
   it("rejects subject that's too short or too long", () => {
     const tooShort = validateEmail("pagos", GOLDEN_BODY);
     const tooLong = validateEmail(
-      "pagos consolidados marketplaces facturas CFDI 4.0 conciliación mensual",
+      "pagos consolidados marketplaces facturas CFDI 4.0 conciliación mensual extra palabra",
       GOLDEN_BODY
     );
     expect(tooShort.ok).toBe(false);
     expect(tooLong.ok).toBe(false);
+  });
+
+  it("accepts 8-word subjects with company proper nouns", () => {
+    // "estrategia para pagos consolidados en Pago Fácil Pro" = 8 words
+    // Combined subject+body contains the anchor "pagos consolidados".
+    const report = validateEmail("estrategia para pagos consolidados en Pago Fácil Pro", GOLDEN_BODY);
+    if (!report.ok) throw new Error(report.violations.join("; "));
+    expect(report.ok).toBe(true);
   });
 });

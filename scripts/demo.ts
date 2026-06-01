@@ -87,7 +87,19 @@ async function main(): Promise<void> {
     }
   }
 
-  section("Step 5 — Cost & ops");
+  section("Step 5 — Delivery");
+  if (result.delivery.sent) {
+    process.stdout.write(
+      `status              : SENT via Postmark\n` +
+        `provider message id : ${result.delivery.providerMessageId}\n` +
+        `to                  : ${result.delivery.to}\n` +
+        `submitted at        : ${result.delivery.submittedAt}\n`
+    );
+  } else {
+    process.stdout.write(`status : NOT SENT (${result.delivery.reason})\n`);
+  }
+
+  section("Step 6 — Cost & ops");
   process.stdout.write(
     `iterations      : ${result.iterations}\n` +
       `input tokens    : ${result.cost.inputTokens}\n` +

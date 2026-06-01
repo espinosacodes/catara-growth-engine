@@ -3,6 +3,15 @@ import { z } from "zod";
 
 loadDotenv();
 
+// Treat empty-string env vars as unset. Without this, zod sees a present-
+// but-empty value (e.g. `FOO=`) and runs validators on it; downstream
+// `.optional()` doesn't kick in because the value isn't `undefined`.
+for (const key of Object.keys(process.env)) {
+  if (process.env[key] === "") {
+    delete process.env[key];
+  }
+}
+
 const truthy = z
   .union([z.boolean(), z.string()])
   .transform((v) => (typeof v === "boolean" ? v : ["true", "1", "yes"].includes(v.toLowerCase())));

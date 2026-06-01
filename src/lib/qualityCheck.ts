@@ -74,8 +74,8 @@ export function validateEmail(subject: string, body: string): QualityReport {
   }
 
   const subjectWords = countWords(subject);
-  if (subjectWords < 4 || subjectWords > 7) {
-    violations.push(`subject is ${subjectWords} words (target 4-7)`);
+  if (subjectWords < 4 || subjectWords > 8) {
+    violations.push(`subject is ${subjectWords} words (target 4-8 — accommodates proper-noun company names)`);
   }
   if (/[.!?]$/u.test(subject.trim())) {
     violations.push("subject ends in punctuation");
