@@ -432,7 +432,7 @@ export function buildOutboundAgent(input: RunOutboundAgentInput) {
     streaming: input.stream ?? false,
     apiKey: cfg.OPENAI_API_KEY,
     streamUsage: true
-  }).bindTools([searchTool, bookTool, logTool]);
+  }).bindTools([searchTool, bookTool, logTool], { tool_choice: "required" });
 
   const callModelNode = buildCallModelNode({ model: model as unknown as ChatOpenAI, modelName });
   const executeToolsNode = buildExecuteToolsNode({ searchTool, bookTool, logTool });
