@@ -1,0 +1,419 @@
+{
+  "name": "Zolvo Outbound — LATAM (MX)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000001",
+      "name": "Every 15 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "leads",
+        "returnAll": false,
+        "limit": 5,
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "org_id",
+              "condition": "eq",
+              "keyValue": "={{$env.ORG_ID}}"
+            },
+            {
+              "keyName": "pipeline_stage",
+              "condition": "eq",
+              "keyValue": "new"
+            }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000002",
+      "name": "Get Fresh Leads",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [460, 320],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase (service role)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compute the RAG query + ROI estimate for each lead. Mirrors\n// estimateHoursSavedPerMonth() in src/agents/outboundAgent.ts.\nconst out = [];\nfor (const item of $input.all()) {\n  const lead = item.json;\n  const pains = Array.isArray(lead.pain_points) ? lead.pain_points : [];\n  const ragQuery = [lead.industry, ...pains].join('. ');\n  const minutes = (lead.monthly_invoice_volume || 0) * 0.08 * 6;\n  const estimated_hours_saved_per_month = Number((minutes / 60).toFixed(1));\n  out.push({ json: { lead, ragQuery, estimated_hours_saved_per_month } });\n}\nreturn out;"
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000003",
+      "name": "Build Enrichment Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"text-embedding-3-small\",\n  \"dimensions\": 1536,\n  \"input\": {{ JSON.stringify($json.ragQuery) }}\n}",
+        "options": {}
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000004",
+      "name": "Embed Query (OpenAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 320],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "rpc",
+        "rpcName": "match_lead_context",
+        "rpcParameters": {
+          "parameters": [
+            {
+              "name": "query_embedding",
+              "value": "={{ '[' + $json.data[0].embedding.join(',') + ']' }}"
+            },
+            {
+              "name": "match_threshold",
+              "value": "0.5"
+            },
+            {
+              "name": "match_count",
+              "value": "4"
+            },
+            {
+              "name": "locale_filter",
+              "value": "es-MX"
+            }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000005",
+      "name": "Search SAT Corpus",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1120, 320],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase (service role)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assemble the OpenAI chat payload. The system prompt mirrors\n// DANIELA_SYSTEM_PROMPT in src/agents/systemPrompts.ts and the tool\n// schemas mirror src/agents/tools/*.\nconst lead = $('Build Enrichment Query').first().json.lead;\nconst hours = $('Build Enrichment Query').first().json.estimated_hours_saved_per_month;\nconst chunks = ($input.all() || []).map(c => c.json);\n\nconst system = `Eres Daniela, SDR senior en Zolvo. Escribes correos en espa\\u00f1ol mexicano profesional, directo, sin floritura. M\\u00e1ximo 90 palabras. Una sola pregunta. Un solo CTA suave. Sin emojis. Sin signos de admiraci\\u00f3n. Sin guiones largos. Sin las palabras: revolucionario, sinergia, potenciar, desbloquear, soluci\\u00f3n, no dudes en. Sin la frase \\\"espero que este correo te encuentre bien\\\". Ancla el ROI con UNO de: pagos incompletos, referencias equivocadas, pagos consolidados. Si retrieved_context tiene similarity > 0.82 cita la regulaci\\u00f3n naturalmente. Nunca inventes nombres de clientes ni integraciones. Responde EXCLUSIVAMENTE invocando logInteraction con { lead_id, subject, body, channel }.`;\n\nconst userPayload = {\n  lead: {\n    lead_id: lead.id,\n    company_name: lead.company_name,\n    industry: lead.industry,\n    city: lead.city,\n    decision_maker_name: lead.decision_maker_name,\n    decision_maker_role: lead.decision_maker_role,\n    decision_maker_email: lead.decision_maker_email,\n    monthly_invoice_volume: lead.monthly_invoice_volume,\n    pain_points: lead.pain_points\n  },\n  estimated_hours_saved_per_month: hours,\n  retrieved_context: chunks.map(c => ({ scope: c.scope, title: c.title, content: c.content, similarity: c.similarity }))\n};\n\nconst tools = [\n  {\n    type: 'function',\n    function: {\n      name: 'logInteraction',\n      description: 'Registra el correo de prospecci\\u00f3n redactado. Esta es la herramienta CON LA QUE TERMINAS tu turno.',\n      parameters: {\n        type: 'object',\n        properties: {\n          subject: { type: 'string' },\n          body: { type: 'string' },\n          channel: { type: 'string', enum: ['email','linkedin','whatsapp'] }\n        },\n        required: ['subject','body','channel']\n      }\n    }\n  },\n  {\n    type: 'function',\n    function: {\n      name: 'bookMeeting',\n      description: 'Reserva una reuni\\u00f3n de discovery. Usa SOLO si el prospecto ya mostr\\u00f3 intenci\\u00f3n clara.',\n      parameters: {\n        type: 'object',\n        properties: {\n          proposed_slots_iso: { type: 'array', items: { type: 'string' } },\n          attendee_name: { type: 'string' },\n          attendee_email: { type: 'string' }\n        },\n        required: ['proposed_slots_iso','attendee_name','attendee_email']\n      }\n    }\n  }\n];\n\nreturn [{\n  json: {\n    lead_id: lead.id,\n    org_id: lead.org_id,\n    lead,\n    body: {\n      model: $env.OPENAI_MODEL_DRAFT || 'gpt-4o',\n      temperature: 0.7,\n      max_tokens: 1024,\n      tool_choice: 'auto',\n      tools,\n      messages: [\n        { role: 'system', content: system },\n        { role: 'user', content: JSON.stringify(userPayload, null, 2) }\n      ]\n    }\n  }\n}];"
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000006",
+      "name": "Build Chat Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000007",
+      "name": "Draft Email (OpenAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 320],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse OpenAI tool_calls and pick the dominant one.\nconst leadCtx = $('Build Chat Payload').first().json;\nconst response = $json;\nconst choice = response.choices && response.choices[0];\nconst message = choice && choice.message;\nconst toolCalls = (message && message.tool_calls) || [];\n\nlet dominant = null;\nfor (const tc of toolCalls) {\n  if (tc.function && tc.function.name === 'bookMeeting') { dominant = tc; break; }\n}\nif (dominant === null && toolCalls.length > 0) dominant = toolCalls[0];\n\nconst args = dominant && dominant.function ? JSON.parse(dominant.function.arguments || '{}') : null;\n\nreturn [{\n  json: {\n    lead_id: leadCtx.lead_id,\n    org_id: leadCtx.org_id,\n    lead: leadCtx.lead,\n    tool_name: dominant ? dominant.function.name : null,\n    tool_args: args,\n    usage: response.usage,\n    raw: message\n  }\n}];"
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000008",
+      "name": "Parse Tool Call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1780, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.tool_name }}",
+              "rightValue": "bookMeeting",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000009",
+      "name": "Tool == bookMeeting?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2000, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cal.com/v2/bookings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "cal-api-version", "value": "2024-08-13" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"eventTypeId\": {{ Number($env.CALCOM_EVENT_TYPE_ID) }},\n  \"start\": \"{{ $json.tool_args.proposed_slots_iso[0] }}\",\n  \"attendee\": {\n    \"name\": \"{{ $json.tool_args.attendee_name }}\",\n    \"email\": \"{{ $json.tool_args.attendee_email }}\",\n    \"timeZone\": \"America/Mexico_City\",\n    \"language\": \"es\"\n  }\n}"
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000010",
+      "name": "Cal.com createBooking",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2240, 200],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "calcom",
+          "name": "Cal.com Bearer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "meetings",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "lead_id", "fieldValue": "={{ $('Parse Tool Call').first().json.lead_id }}" },
+            { "fieldId": "org_id", "fieldValue": "={{ $('Parse Tool Call').first().json.org_id }}" },
+            { "fieldId": "cal_booking_id", "fieldValue": "={{ String($json.data && $json.data.id || $json.id) }}" },
+            { "fieldId": "scheduled_at", "fieldValue": "={{ $json.data && $json.data.startTime || $json.startTime }}" },
+            { "fieldId": "status", "fieldValue": "confirmed" }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000011",
+      "name": "Insert Meeting",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2460, 200],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase (service role)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "communications_log",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "lead_id", "fieldValue": "={{ $json.lead_id }}" },
+            { "fieldId": "org_id", "fieldValue": "={{ $json.org_id }}" },
+            { "fieldId": "channel", "fieldValue": "email" },
+            { "fieldId": "direction", "fieldValue": "outbound" },
+            { "fieldId": "subject", "fieldValue": "={{ $json.tool_args.subject }}" },
+            { "fieldId": "body", "fieldValue": "={{ $json.tool_args.body }}" },
+            { "fieldId": "llm_model", "fieldValue": "={{ $env.OPENAI_MODEL_DRAFT || 'gpt-4o' }}" },
+            { "fieldId": "llm_input_tokens", "fieldValue": "={{ $json.usage && $json.usage.prompt_tokens }}" },
+            { "fieldId": "llm_output_tokens", "fieldValue": "={{ $json.usage && $json.usage.completion_tokens }}" },
+            { "fieldId": "status", "fieldValue": "drafted" }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000012",
+      "name": "Log Draft",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2240, 440],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase (service role)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.postmarkapp.com/email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Postmark-Server-Token", "value": "={{ $env.POSTMARK_SERVER_TOKEN }}" },
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Accept", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"From\": \"{{ $env.POSTMARK_FROM_ADDRESS || 'daniela@zolvo.mx' }}\",\n  \"To\": \"{{ $('Parse Tool Call').first().json.lead.decision_maker_email }}\",\n  \"Subject\": \"{{ $('Parse Tool Call').first().json.tool_args.subject }}\",\n  \"TextBody\": \"{{ $('Parse Tool Call').first().json.tool_args.body }}\",\n  \"MessageStream\": \"outbound\"\n}"
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000013",
+      "name": "Send via Postmark",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2460, 440]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "communications_log",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            { "keyName": "id", "condition": "eq", "keyValue": "={{ $('Log Draft').first().json.id }}" }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "status", "fieldValue": "sent" },
+            { "fieldId": "sent_at", "fieldValue": "={{ $now.toISO() }}" },
+            { "fieldId": "provider_message_id", "fieldValue": "={{ $json.MessageID }}" }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000014",
+      "name": "Mark Sent",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2680, 440],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase (service role)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "leads",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            { "keyName": "id", "condition": "eq", "keyValue": "={{ $('Parse Tool Call').first().json.lead_id }}" }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "pipeline_stage", "fieldValue": "contacted" },
+            { "fieldId": "last_contacted_at", "fieldValue": "={{ $now.toISO() }}" }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-bbbb-cccc-000000000015",
+      "name": "Advance Lead Stage",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2900, 440],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase (service role)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 min": {
+      "main": [[{ "node": "Get Fresh Leads", "type": "main", "index": 0 }]]
+    },
+    "Get Fresh Leads": {
+      "main": [[{ "node": "Build Enrichment Query", "type": "main", "index": 0 }]]
+    },
+    "Build Enrichment Query": {
+      "main": [[{ "node": "Embed Query (OpenAI)", "type": "main", "index": 0 }]]
+    },
+    "Embed Query (OpenAI)": {
+      "main": [[{ "node": "Search SAT Corpus", "type": "main", "index": 0 }]]
+    },
+    "Search SAT Corpus": {
+      "main": [[{ "node": "Build Chat Payload", "type": "main", "index": 0 }]]
+    },
+    "Build Chat Payload": {
+      "main": [[{ "node": "Draft Email (OpenAI)", "type": "main", "index": 0 }]]
+    },
+    "Draft Email (OpenAI)": {
+      "main": [[{ "node": "Parse Tool Call", "type": "main", "index": 0 }]]
+    },
+    "Parse Tool Call": {
+      "main": [[{ "node": "Tool == bookMeeting?", "type": "main", "index": 0 }]]
+    },
+    "Tool == bookMeeting?": {
+      "main": [
+        [{ "node": "Cal.com createBooking", "type": "main", "index": 0 }],
+        [{ "node": "Log Draft", "type": "main", "index": 0 }]
+      ]
+    },
+    "Cal.com createBooking": {
+      "main": [[{ "node": "Insert Meeting", "type": "main", "index": 0 }]]
+    },
+    "Log Draft": {
+      "main": [[{ "node": "Send via Postmark", "type": "main", "index": 0 }]]
+    },
+    "Send via Postmark": {
+      "main": [[{ "node": "Mark Sent", "type": "main", "index": 0 }]]
+    },
+    "Mark Sent": {
+      "main": [[{ "node": "Advance Lead Stage", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Mexico_City",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "tags": [
+    { "name": "zolvo" },
+    { "name": "outbound" },
+    { "name": "es-MX" }
+  ],
+  "versionId": "1"
+}
