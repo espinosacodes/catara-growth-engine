@@ -47,7 +47,16 @@ See `DEMO_SCRIPT.md` for the minute-by-minute video runbook.
 
 ## Stack
 
-Node 20 · TypeScript 5 strict · Supabase (Postgres 15 + pgvector) ·
-Anthropic SDK (`claude-opus-4-7` drafting, `claude-haiku-4-5-20251001`
-routing) · Voyage `voyage-3` embeddings (OpenAI fallback adapter) ·
-n8n 1.66 · Cal.com v2 · Postmark · pino · zod · p-retry · p-queue.
+Node 20 · TypeScript 5 strict · Supabase (Postgres 15 + pgvector + pg_trgm) ·
+**LangGraph** state machine · OpenAI (`gpt-4o` drafting, `gpt-4o-mini`
+routing, `text-embedding-3-small` for RAG) · n8n 1.66 · Cal.com v2 ·
+Postmark · pino · zod · p-retry · p-queue.
+
+## Storage decision (multi-tier)
+
+The SDR system runs on **Postgres+pgvector** (this repo). The reconciliation
+core is modelled in `ARCHITECTURE.md` on **DynamoDB + OpenSearch** —
+appropriate for the high-write, key-based, fuzzy-match-heavy invoice
+ingestion workload. The two systems integrate via an outbox/event-bus
+pattern, not a shared database. The repository layer in `src/db/repositories/`
+keeps storage swappable behind a port.

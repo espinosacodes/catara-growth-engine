@@ -23,14 +23,11 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   SUPABASE_DB_URL: z.string().url().optional(),
 
-  ANTHROPIC_API_KEY: z.string().min(1).optional(),
-  ANTHROPIC_MODEL_DRAFT: z.string().default("claude-opus-4-7"),
-  ANTHROPIC_MODEL_ROUTER: z.string().default("claude-haiku-4-5-20251001"),
-
-  VOYAGE_API_KEY: z.string().min(1).optional(),
-  VOYAGE_MODEL: z.string().default("voyage-3"),
   OPENAI_API_KEY: z.string().min(1).optional(),
+  OPENAI_MODEL_DRAFT: z.string().default("gpt-4o"),
+  OPENAI_MODEL_ROUTER: z.string().default("gpt-4o-mini"),
   OPENAI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
+  OPENAI_EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
 
   CALCOM_API_KEY: z.string().min(1).optional(),
   CALCOM_EVENT_TYPE_ID: z.string().min(1).optional(),
