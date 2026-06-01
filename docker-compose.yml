@@ -20,6 +20,11 @@ services:
       - N8N_DEFAULT_LOCALE=es
       - N8N_RUNNERS_ENABLED=true
       - DB_TYPE=sqlite
+      # Passed through to workflows as $env.* (non-secret config only —
+      # API keys belong in the Credentials UI, not container env).
+      - ORG_ID=${ORG_ID:-00000000-0000-0000-0000-000000000001}
+      - OPENAI_MODEL_DRAFT=${OPENAI_MODEL_DRAFT:-gpt-4o}
+      - POSTMARK_FROM_ADDRESS=${POSTMARK_FROM_ADDRESS:-daniela@zolvo.mx}
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n:/workflows:ro
