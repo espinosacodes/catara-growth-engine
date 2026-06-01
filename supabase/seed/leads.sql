@@ -7,8 +7,8 @@
 insert into organizations (id, name, slug)
 values (
   '00000000-0000-0000-0000-000000000001',
-  'Zolvo Internal',
-  'zolvo'
+  'Catara Internal',
+  'catara'
 )
 on conflict (id) do nothing;
 

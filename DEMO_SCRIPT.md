@@ -1,22 +1,23 @@
-# Demo Script — 3 minutes for Isabela
+# Demo Script — 3-minute walkthrough
 
-Read each section out loud once before you hit record. Sentences are
-short on purpose. Pause between them. The visuals carry the rest.
+A reference for narrating a short demo of this project. Read each section
+out loud once before recording. Sentences are short on purpose. Pause
+between them. The visuals carry the rest.
 
 ---
 
 ## Before you record (paste in terminal)
 
 ```bash
-cd /Users/santiagoespinosa/Documents/makerschallenge
+cd /path/to/catara-growth-engine
 
-SUPABASE_URL="https://gjqelfxzhpuwlxjhfiff.supabase.co"
+SUPABASE_URL="$(grep '^SUPABASE_URL=' .env | cut -d= -f2-)"
 SERVICE_KEY=$(grep '^SUPABASE_SERVICE_ROLE_KEY=' .env | cut -d= -f2-)
 ORG="00000000-0000-0000-0000-000000000001"
 
 curl -s -X DELETE "$SUPABASE_URL/rest/v1/communications_log?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Prefer: return=minimal" -o /dev/null
 curl -s -X DELETE "$SUPABASE_URL/rest/v1/meetings?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Prefer: return=minimal" -o /dev/null
-curl -s -X PATCH "$SUPABASE_URL/rest/v1/leads?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" -d '{"pipeline_stage":"new","last_contacted_at":null,"decision_maker_email":"santiago@plada.ai"}' -o /dev/null
+curl -s -X PATCH "$SUPABASE_URL/rest/v1/leads?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" -d '{"pipeline_stage":"new","last_contacted_at":null,"decision_maker_email":"founder@catara.example"}' -o /dev/null
 
 echo "✓ ready to record"
 ```
@@ -27,13 +28,11 @@ echo "✓ ready to record"
 
 ## 0:00 → 0:15 — Hi (on camera)
 
-> Hi Isabela.
+> Hi. The challenge was to launch a B2B reconciliation product in a new market, with AI doing most of the sales work.
 >
-> The challenge was to launch Zolvo somewhere new, with AI doing most of the work.
+> I picked Mexico. Mexican companies face exactly the kind of invoice-matching pain this product solves.
 >
-> I picked Mexico. Mexican companies face the exact problem Zolvo solves.
->
-> I built the system that sells Zolvo itself, in Spanish.
+> I built the system that sells the product itself, in Spanish.
 >
 > Let me show you.
 
@@ -45,7 +44,7 @@ echo "✓ ready to record"
 >
 > Leads come in on the left. The agent in the middle reads each lead, pulls the right tax context, writes the email, sends it, and books the meeting.
 >
-> One thing worth flagging. The sales side and Zolvo's actual product run on different databases. Different workloads. They talk through events, not by sharing storage.
+> One thing worth flagging. The sales side and Catara's actual product run on different databases. Different workloads. They talk through events, not by sharing storage.
 
 ---
 
@@ -117,7 +116,7 @@ echo "✓ ready to record"
 >
 > Mexico is ready.
 >
-> Thank you, Isabela.
+> Thank you for watching.
 
 ---
 
@@ -126,7 +125,7 @@ echo "✓ ready to record"
 ```
 1. ARCHITECTURE.md       — for the 0:15 → 0:40 system map
 2. Terminal              — for pnpm demo and the simulate-reply step
-3. santiago@plada.ai     — your inbox, for showing the email arrives
+3. founder@catara.example     — your inbox, for showing the email arrives
 4. https://app.cal.com/bookings   — to show the booking event
 5. https://calendar.google.com    — to show the Google Calendar invite
 6. http://localhost:5678          — n8n canvas for the diagram segment
@@ -158,12 +157,12 @@ Keep going either way. The visuals already loaded carry the story.
 
 ---
 
-# If Isabela asks questions after watching
+# Likely follow-up questions
 
 A few things to have ready:
 
-- **Why Mexico, not Brazil?** The tax pain in Mexico is closest to Zolvo's existing product. Brazil has its own invoice system; Mexico's is the one Zolvo's core engine already understands.
+- **Why Mexico, not Brazil?** The tax pain in Mexico (CFDI 4.0, Complemento de Pago, pagos consolidados) maps directly onto what a reconciliation engine solves. Brazil has its own invoice system and would need different domain context.
 - **How does the AI know about Mexican tax rules?** I loaded eight real chunks of regulation into a database and the agent retrieves the relevant ones for each lead before writing.
 - **Does this scale?** Yes. The two main systems (sales and reconciliation) are independent. Each can scale on its own. Cost per email is about one cent.
 - **What about replies that aren't "interested"?** The agent classifies into seven different intents — interested, pricing objection, timing objection, authority objection, not interested, out of office, other. Each routes differently in the pipeline.
-- **What would I build in week one?** The public calculator, the partner integrations with Conta and Alegra, and a monthly savings report to existing customers.
+- **What would I build first if this went to production?** A public calculator that shows companies their hidden costs, partner integrations with the accounting tools Mexican companies already use, and a monthly savings report to existing customers.

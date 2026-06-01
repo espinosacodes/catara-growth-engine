@@ -13,7 +13,7 @@ const BookMeetingSchema = z.object({
     .min(1)
     .max(5)
     .describe(
-      "Hasta 5 horarios candidatos en ISO 8601 (con TZ), en orden de preferencia. Zolvo confirma el primero disponible."
+      "Hasta 5 horarios candidatos en ISO 8601 (con TZ), en orden de preferencia. Catara confirma el primero disponible."
     ),
   attendee_name: z.string().min(1),
   attendee_email: z.string().email(),
@@ -121,7 +121,7 @@ export function buildBookMeetingTool(ctx: BookMeetingContext) {
           uid: `mock-uid-${ctx.leadId.slice(0, 8)}`,
           status: "ACCEPTED",
           startTime: scheduledAt.toISOString(),
-          meetingUrl: `https://cal.com/zolvo/discovery?lead=${ctx.leadId.slice(0, 8)}`
+          meetingUrl: `https://cal.com/catara/discovery?lead=${ctx.leadId.slice(0, 8)}`
         };
         logger.info(
           { tool: "bookMeeting", mode: "mock", scheduledAt: booking.startTime, leadId: ctx.leadId },
@@ -170,7 +170,7 @@ export function buildBookMeetingTool(ctx: BookMeetingContext) {
     {
       name: "bookMeeting",
       description:
-        "Reserva una reunión de discovery de 30 minutos en el calendario de Zolvo a través de Cal.com. Devuelve booking_id, scheduled_at y meeting_url. Úsala SOLO si el prospecto ya mostró intención clara de reunirse.",
+        "Reserva una reunión de discovery de 30 minutos en el calendario de Catara a través de Cal.com. Devuelve booking_id, scheduled_at y meeting_url. Úsala SOLO si el prospecto ya mostró intención clara de reunirse.",
       schema: BookMeetingSchema
     }
   );

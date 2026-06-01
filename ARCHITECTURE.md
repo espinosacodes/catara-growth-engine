@@ -1,6 +1,6 @@
-# Zolvo Growth Engine — Architecture
+# Catara Growth Engine — Architecture
 
-The Growth Engine is the **sales-side counterpart** to Zolvo's
+The Growth Engine is the **sales-side counterpart** to Catara's
 reconciliation core. Where the core ingests messy bank transfers and
 matches them to CFDIs in real time, the Growth Engine ingests messy
 prospect signals (CSV, LinkedIn export, manual entry) and produces
@@ -90,7 +90,7 @@ service and is included here only at the interface seam.
    ─── seam ─── outbox events ───────────────────────────────────────     
                                                                           
    ┌─────────────────────────────────────────────────────────────┐        
-   │  Zolvo Reconciliation Core (separate service, prod target)  │        
+   │  Catara Reconciliation Core (separate service, prod target)  │        
    │  ─────────────────────────────────────────────────────────  │        
    │  DynamoDB (transactions, payments, match-state)             │        
    │  OpenSearch (fuzzy reference matching, BM25)                │        
@@ -158,7 +158,7 @@ hosted. Outside the window, sends are deferred to next-day start.
 
 ### Deliverability hygiene
 
-- SPF + DKIM on `zolvo.mx` via Postmark.
+- SPF + DKIM on `catara.mx` via Postmark.
 - BIMI when the brand mark is ready.
 - One sending domain per org once we hit ~3 orgs (avoids cross-tenant
   reputation contamination).
@@ -191,7 +191,7 @@ Edge logs as a spike of 401s on the same IP.
 ## 5. Observability
 
 - **Logs**: pino JSON in prod, pino-pretty in dev. Every log carries
-  `service: zolvo-growth-engine` + `env`. Redaction paths cover API
+  `service: catara-growth-engine` + `env`. Redaction paths cover API
   keys, `decision_maker_email`, and full message bodies (production
   log level surfaces only `body[..60]` snippets via the agent's
   metadata field).
@@ -259,7 +259,7 @@ Loaded cost of a finance analyst in CDMX: ~$320/h MXN ≈ $19 USD.
 Plus indirect: fewer late complementos de pago = fewer SAT fines
 (typically 1,500 MXN per omitted complement, accruing fast).
 
-### Per-Zolvo SDR replacement
+### Per-Catara SDR replacement
 
 A human SDR in CDMX costs ~$2,500 USD/mo (salary + tools + commissions).
 A human SDR sends ~30 personalized cold emails/day. Daniela (this
@@ -281,7 +281,7 @@ the CFO's spam filter and ego-filter**.
 ## 8. Why this storage split (the question that came up in design)
 
 The Growth Engine runs on **Postgres + pgvector + pg_trgm**. The
-reconciliation core that Zolvo already sells should run on **DynamoDB +
+reconciliation core that Catara already sells should run on **DynamoDB +
 OpenSearch**. Both are right calls for their workloads:
 
 | | Growth Engine (SDR) | Reconciliation Core |

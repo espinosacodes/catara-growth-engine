@@ -43,7 +43,7 @@ const envSchema = z.object({
   CALCOM_USERNAME: z.string().min(1).optional(),
 
   POSTMARK_SERVER_TOKEN: z.string().min(1).optional(),
-  POSTMARK_FROM_ADDRESS: z.string().email().default("daniela@zolvo.mx"),
+  POSTMARK_FROM_ADDRESS: z.string().email().default("daniela@catara.mx"),
   POSTMARK_INBOUND_HMAC_SECRET: z.string().min(1).optional(),
 
   RATE_LIMIT_EMAIL_PER_DAY: z.coerce.number().int().positive().default(50),

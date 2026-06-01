@@ -1,6 +1,6 @@
-# Zolvo Outbound Workflow — node-by-node walkthrough
+# Catara Outbound Workflow — node-by-node walkthrough
 
-Import `zolvo_outbound.workflow.json` into n8n (Workflows → Import from File).
+Import `catara_outbound.workflow.json` into n8n (Workflows → Import from File).
 Then create three credentials by the names referenced in the JSON:
 
 | Credential name in n8n        | Type                | Used by                                 |
@@ -15,7 +15,7 @@ Environment variables read at runtime (n8n → Settings → Variables):
 ORG_ID                   00000000-0000-0000-0000-000000000001
 OPENAI_MODEL_DRAFT       gpt-4o
 POSTMARK_SERVER_TOKEN    <postmark token>
-POSTMARK_FROM_ADDRESS    daniela@zolvo.mx
+POSTMARK_FROM_ADDRESS    daniela@catara.mx
 CALCOM_EVENT_TYPE_ID     <numeric event type id>
 ```
 

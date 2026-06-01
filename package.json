@@ -1,8 +1,8 @@
 {
-  "name": "zolvo-growth-engine",
+  "name": "catara-growth-engine",
   "version": "0.1.0",
   "private": true,
-  "description": "Zolvo Growth Engine — LATAM Launch Pack (Mexico). Closed-loop AI SDR for Mexican SMEs with CFDI/SAT-aware RAG.",
+  "description": "Catara Growth Engine — LATAM Launch Pack (Mexico). Closed-loop AI SDR for Mexican SMEs with CFDI/SAT-aware RAG.",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"

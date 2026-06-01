@@ -7,7 +7,7 @@
 services:
   n8n:
     image: n8nio/n8n:1.66.0
-    container_name: zolvo-n8n
+    container_name: catara-n8n
     restart: unless-stopped
     ports:
       - "5678:5678"
@@ -25,17 +25,17 @@ services:
       # through the n8n Credentials UI, never the container env.
       - ORG_ID=${ORG_ID:-00000000-0000-0000-0000-000000000001}
       - OPENAI_MODEL_DRAFT=${OPENAI_MODEL_DRAFT:-gpt-4o}
-      - POSTMARK_FROM_ADDRESS=${POSTMARK_FROM_ADDRESS:-daniela@zolvo.mx}
+      - POSTMARK_FROM_ADDRESS=${POSTMARK_FROM_ADDRESS:-daniela@catara.mx}
       - POSTMARK_SERVER_TOKEN=${POSTMARK_SERVER_TOKEN:-}
       - CALCOM_EVENT_TYPE_ID=${CALCOM_EVENT_TYPE_ID:-}
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n:/workflows:ro
     networks:
-      - zolvo
+      - catara
 
 networks:
-  zolvo:
+  catara:
     driver: bridge
 
 volumes:

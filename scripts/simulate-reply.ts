@@ -222,7 +222,7 @@ async function main(): Promise<void> {
     orgId: lead.org_id,
     channel: "email",
     direction: "inbound",
-    subject: "Re: prospección Zolvo",
+    subject: "Re: prospección Catara",
     body: args.body,
     llmModel: null,
     llmInputTokens: null,

@@ -1,9 +1,14 @@
-# Zolvo Growth Engine — LATAM Launch Pack (Mexico)
+# Catara Growth Engine — LATAM Launch Pack (Mexico)
 
-A closed-loop AI SDR built for the Makers Fellowship 2026-2 Coding Challenge.
+A closed-loop AI sales agent for a fictional B2B reconciliation product
+("Catara") launching into Mexico. Built in ~20 hours as a portfolio
+piece to demonstrate end-to-end agentic-system engineering — from
+streaming LLM tool calls, through Postgres+pgvector RAG, to real Cal.com
+bookings, with a quality gate that refuses to ship slop.
+
 It ingests Mexican SME leads, enriches them with CFDI/SAT context via pgvector
 RAG, drafts a hyper-personalized Mexican-Spanish outbound email referencing
-Zolvo's reconciliation ROI (pagos incompletos, referencias equivocadas, pagos
+Catara's reconciliation ROI (pagos incompletos, referencias equivocadas, pagos
 consolidados), logs every interaction, and books discovery calls through
 Cal.com — all exposed both as a TypeScript edge worker and as an importable
 n8n workflow so the same business logic runs on the visual and code paths.
@@ -86,7 +91,7 @@ be there with a generated Spanish email. If you set `POSTMARK_*` and flip
 ```bash
 docker compose up -d n8n
 open http://localhost:5678
-# Import n8n/zolvo_outbound.workflow.json (Workflows → Import from File)
+# Import n8n/catara_outbound.workflow.json (Workflows → Import from File)
 # Add three credentials (names must match exactly):
 #   Supabase (service role) · OpenAI · Cal.com Bearer
 ```

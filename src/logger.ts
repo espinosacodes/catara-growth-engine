@@ -26,7 +26,7 @@ const isProd = cfg.NODE_ENV === "production";
 
 export const logger = pino({
   level: cfg.LOG_LEVEL,
-  base: { service: "zolvo-growth-engine", env: cfg.NODE_ENV },
+  base: { service: "catara-growth-engine", env: cfg.NODE_ENV },
   redact: {
     paths: redactPaths,
     censor: "[REDACTED]",

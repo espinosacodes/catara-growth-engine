@@ -14,7 +14,7 @@ export function getSupabase(): SupabaseClient {
   cached = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
     db: { schema: "public" },
-    global: { headers: { "x-zolvo-service": "growth-engine" } }
+    global: { headers: { "x-catara-service": "growth-engine" } }
   });
   return cached;
 }

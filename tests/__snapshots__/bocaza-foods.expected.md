@@ -16,7 +16,7 @@
 ---
 
 **Para:** mfrobles@bocazafoods.mx
-**De:** daniela@zolvo.mx
+**De:** daniela@catara.mx
 **Asunto:** pagos consolidados de marketplaces
 
 Hola María Fernanda,
@@ -28,7 +28,7 @@ Para volúmenes como el suyo estimo unas 6 horas al mes que podría recuperar.
 ¿Te interesa una llamada de 20 minutos esta semana para revisar dos casos reales?
 
 Daniela
-Zolvo
+Catara
 
 ---
 

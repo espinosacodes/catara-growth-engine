@@ -1,5 +1,5 @@
 -- ============================================================================
--- Zolvo Growth Engine — initial schema (Postgres 15 + pgvector + pg_trgm)
+-- Catara Growth Engine — initial schema (Postgres 15 + pgvector + pg_trgm)
 --
 -- Multi-tenant by `organizations(id)`. Service-role bypasses RLS for the
 -- backend worker; the `org_isolation` policy is in place for the day a

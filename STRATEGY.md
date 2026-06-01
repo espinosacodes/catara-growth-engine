@@ -1,7 +1,9 @@
-# Zolvo Growth Strategy — the three pillars
+# Catara Growth Strategy — the three pillars
 
-The Makers Fellowship challenge frames three problems explicitly. This doc
-addresses each with concrete moves, not slideware.
+This doc accompanies the technical demo with a brief go-to-market case
+study for the fictional Catara company launching into Mexico. It
+addresses three pillars — Growth Marketing, Finance & Sales, and
+Automation — with concrete moves, not slideware.
 
 ---
 
@@ -12,7 +14,7 @@ mess" in the Mexican startup ecosystem, without paying for it.
 
 ### Move 1 — The free CFDI Reconciliation Calculator (top-of-funnel)
 
-A public, no-login web tool at `zolvo.mx/calculadora`. CFO uploads (or
+A public, no-login web tool at `catara.mx/calculadora`. CFO uploads (or
 pastes) their last month's bank statement + last month's CFDI emitidos
 (both common exports). The tool runs the reconciliation match in-browser
 (or with a free-tier API call) and shows:
@@ -26,13 +28,13 @@ quantified in their own data. Email gate at the bottom: "Want the
 detailed report? We'll send the matching engine results to your inbox."
 
 **Why this works**: it gives away the *diagnosis* (which any CFO recognizes
-immediately) while keeping the *cure* (Zolvo's running system) as the
+immediately) while keeping the *cure* (Catara's running system) as the
 upsell. It's the same playbook Hubspot ran with Website Grader.
 
 ### Move 2 — Open-source the SAT/CFDI regulatory corpus
 
 The 8 chunks in `supabase/seed/sat_cfdi_knowledge.sql` plus another ~200
-we'll author over the next month go on GitHub as `zolvo/cfdi-corpus`
+we'll author over the next month go on GitHub as `catara/cfdi-corpus`
 under CC-BY. MIT-licensed embeddings included.
 
 This becomes the canonical reference any LATAM AI builder embeds when
@@ -57,14 +59,14 @@ LinkedIn posts/month per active rep, ranking for `complemento de pago`,
 
 Don't build "CFDI generator" — partner with Facturama, Bind ERP, Conta,
 Alegra. Each partnership earns a co-marketing post and a one-click
-"import from <partner>" button in Zolvo. The partner gets retention
+"import from <partner>" button in Catara. The partner gets retention
 (their tool now talks to a reconciliation engine); we get distribution.
 
 ### Move 5 — Referral mechanics embedded in Cal.com confirmation
 
 After every booked discovery call (the `meetings` table), the Cal.com
 confirmation email closes with: *"¿Conoces otro CFO mexicano con este
-mismo dolor? Comparte zolvo.mx/calc y los dos reciben 1 mes gratis cuando
+mismo dolor? Comparte catara.mx/calc y los dos reciben 1 mes gratis cuando
 firmen."* — referral codes are tracked per `meetings.id`.
 
 CAC drops as the network grows. The viral coefficient k = (referrals
@@ -85,7 +87,7 @@ With a real, painful problem and a working calculator, we estimate k =
 
 ## Pillar 2 — Finance & Sales: LTV ↑, churn ↓
 
-> ### Month-18 forecast at a glance — Zolvo Mexico
+> ### Month-18 forecast at a glance — Catara Mexico
 >
 > | Metric | Value | What's behind it |
 > |---|---|---|

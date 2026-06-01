@@ -76,7 +76,7 @@ insert into lead_context_embeddings (
     'objection_handler',
     'es-MX',
     'Objeción: ya tenemos un ERP que concilia',
-    'Cuando el prospecto dice que su ERP (SAP B1, Aspel, Contpaq, Bind ERP, NetSuite) ya concilia pagos, el ángulo correcto es separar dos capas: (1) el ERP registra la operación una vez identificada, pero NO resuelve la fase previa de matching probabilístico entre transferencias bancarias ambiguas y CFDI emitidos; (2) ningún ERP en el mercado mexicano hoy maneja pagos consolidados, referencias erróneas o montos incompletos sin intervención humana. Zolvo se conecta upstream del ERP y entrega al ERP los pagos ya identificados y vinculados a sus CFDI. No reemplaza al ERP, lo alimenta.',
+    'Cuando el prospecto dice que su ERP (SAP B1, Aspel, Contpaq, Bind ERP, NetSuite) ya concilia pagos, el ángulo correcto es separar dos capas: (1) el ERP registra la operación una vez identificada, pero NO resuelve la fase previa de matching probabilístico entre transferencias bancarias ambiguas y CFDI emitidos; (2) ningún ERP en el mercado mexicano hoy maneja pagos consolidados, referencias erróneas o montos incompletos sin intervención humana. Catara se conecta upstream del ERP y entrega al ERP los pagos ya identificados y vinculados a sus CFDI. No reemplaza al ERP, lo alimenta.',
     null,
     '{"keywords":["objeción","ERP","SAP","Contpaq","matching"]}'::jsonb
   )

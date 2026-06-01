@@ -32,7 +32,7 @@ function fmtUsd(n: number): string {
 async function main(): Promise<void> {
   const cfg = loadConfig();
 
-  banner("Zolvo Growth Engine — Demo");
+  banner("Catara Growth Engine — Demo");
   process.stdout.write(`org_id        : ${cfg.ORG_ID}\n`);
   process.stdout.write(`draft model   : ${cfg.OPENAI_MODEL_DRAFT}\n`);
   process.stdout.write(`router model  : ${cfg.OPENAI_MODEL_ROUTER}\n`);

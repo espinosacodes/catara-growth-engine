@@ -64,7 +64,7 @@ const CORPUS: Chunk[] = [
     id: "08",
     title: "Objeción: ya tenemos un ERP que concilia",
     content:
-      "Cuando el prospecto dice que su ERP SAP B1 Aspel Contpaq Bind ERP NetSuite ya concilia, separa dos capas: el ERP registra la operación pero no resuelve la fase previa de matching probabilístico entre transferencias ambiguas y CFDI. Zolvo se conecta upstream del ERP."
+      "Cuando el prospecto dice que su ERP SAP B1 Aspel Contpaq Bind ERP NetSuite ya concilia, separa dos capas: el ERP registra la operación pero no resuelve la fase previa de matching probabilístico entre transferencias ambiguas y CFDI. Catara se conecta upstream del ERP."
   }
 ];
 
