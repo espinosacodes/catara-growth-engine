@@ -19,9 +19,9 @@ explicitly so she can check them off:
 
 | Pillar | Demonstrated by | Where in this script |
 |---|---|---|
-| **Growth Marketing** — viral/organic demand | `STRATEGY.md` § Pillar 1 (calculator lead magnet, open-source SAT corpus, content engine, partnerships, referral mechanics) | 4:00–4:20 |
-| **Finance & Sales** — pricing, LTV/CAC, churn | `STRATEGY.md` § Pillar 2 (three usage-aligned tiers, expansion by channels not seats, monthly Reconciliation Savings Report as anti-churn) | 4:20–4:40 |
-| **Automation** — pipeline + agents indistinguishable from human | live `pnpm demo` + n8n run + Supabase row + email in inbox | 1:30–4:00 |
+| **Growth Marketing** — viral/organic demand | one-line mention in strategy snapshot + `STRATEGY.md` § Pillar 1 for the reviewer's deep-dive | 2:25–2:45 |
+| **Finance & Sales** — pricing, LTV/CAC, churn | `STRATEGY.md` § Pillar 2 callout (Month-18 forecast) on screen | 2:25–2:45 |
+| **Automation** — pipeline + agents indistinguishable from human | live `pnpm demo` → email → `simulate-reply` → Cal.com → Google Calendar → n8n | 0:40–2:25 |
 
 ---
 
@@ -153,257 +153,178 @@ The brief requires your face visible and voice audible.
   personal email, anything with notifications).
 - **Set system to Do Not Disturb / Focus mode** so no banners appear.
 
-## Recording sequence (5:00 total)
+## Recording sequence (3:00 total)
 
-### 0:00 → 0:30 — Hook · ON CAMERA (face visible)
+Pacing assumes ~110 words/minute — sentences are short on purpose so you
+can breathe between them. **Practice once with a stopwatch before recording.**
 
-**Show:** Your face, framed centered, talking to camera. Switch to
-screen-share at 0:30.
+Each segment below has three things:
+- **SHOW** — exactly what should be on the screen
+- **DO** — any action you take (type / click / scroll / switch tab)
+- **SAY** — verbatim narration. Read it out loud once before recording so
+  the cadence feels natural.
 
-**Say:**
+---
 
-> "Hi Isabela. The brief was: launch Zolvo in a new market, automate
-> 80% of sales and marketing, prove the ROI. I picked Mexico because
-> the CFDI 4.0 and pagos consolidados pains map exactly onto Zolvo's
-> reconciliation product — so the sales message is the product value
-> prop, in one sentence.
+### 0:00 → 0:15 · Hook (15s) · ON CAMERA
+
+**SHOW:** Your face, centered, well-lit.
+**DO:** Nothing. Just talk.
+**SAY:**
+
+> "Hola Isabela. The brief was: launch Zolvo in a new market with AI doing eighty percent of sales.
 >
-> I built three things tonight: a strategy doc covering Growth and
-> Finance, an architecture for the agent stack, and the agent itself
-> running end-to-end. Watch."
+> I picked Mexico — the CFDI pain maps directly onto Zolvo's product.
+>
+> Here is the agent. End to end. Watch."
+
+*(~35 words, ~15s slow)*
 
 ---
 
-### 0:30 → 1:30 — Architecture (60s)
+### 0:15 → 0:40 · Architecture (25s) · SCREEN
 
-**Show:** `ARCHITECTURE.md` section 1 (ASCII diagram). Scroll slowly while talking.
+**SHOW:** `ARCHITECTURE.md` open at section 1 (the ASCII diagram).
+**DO:** Slowly scroll the diagram top-to-bottom once. Don't read it aloud.
+**SAY:**
 
-**Say:**
+> "Lead sources feed Supabase. Postgres plus pgvector holds the CFDI regulatory corpus as embeddings.
+>
+> A LangGraph agent drafts in Mexican Spanish, sends via Postmark, books via Cal.com.
+>
+> One architectural call worth flagging: the SDR runs on Postgres. The reconciliation product runs on DynamoDB plus OpenSearch. Two workloads, two stores, integrated by events."
 
-> "Left to right. Lead sources feed Supabase, which holds leads,
-> communications, meetings, and 1,536-dimensional vector embeddings
-> of the CFDI and SAT regulatory corpus. The agent runs as a LangGraph
-> state machine: load lead, retrieve context, draft, tool-call loop,
-> persist. It delivers via Postmark, books via Cal.com. Inbound replies
-> hit a Supabase Edge Function that HMAC-verifies and classifies intent
-> with gpt-4o-mini."
-
-Scroll to section 8 — *Why this storage split*:
-
-> "Architectural call worth flagging — the SDR engine runs on
-> Postgres plus pgvector. Zolvo's reconciliation core, which is the
-> actual product, should run on DynamoDB plus OpenSearch. Different
-> workloads. The two systems integrate through outbox events, not a
-> shared database. The repository pattern in `src/db/repositories/`
-> keeps the storage choice swappable behind a port."
+*(~55 words, ~25s slow)*
 
 ---
 
-### 1:30 → 3:00 — Live run, code path (90s)
+### 0:40 → 1:30 · Outbound: `pnpm demo` (50s) · TERMINAL → INBOX
 
-**Show:** Terminal.
+**SHOW:** Terminal, wide window, dark theme, `cd` already in the repo.
+**DO:** Type `pnpm demo` and press Enter. Let it run.
+**SAY** *(as the output streams, in this order — pause where needed):*
 
-**Type:**
+When **Step 1** prints the lead:
+> "First lead. Mexican SME. Real pain points. Real CFO name."
 
-```bash
-pnpm demo
+When **Step 2** starts streaming tokens:
+> "That is gpt-4o drafting through the LangGraph state machine. Streaming, live."
+
+When **Step 3** prints similarity scores:
+> "Pgvector returned the relevant CFDI chunks. Cosine similarity on screen."
+
+When **Step 4** prints the email + "Quality PASS":
+> "Quality validator passed. Subject. Body. Ninety-word ceiling. CFDI cited naturally."
+
+When **Step 5** prints "SENT via Postmark":
+> "Sent. Real Postmark. Real provider message ID."
+
+**DO:** Switch to **Tab 4** — your `santiago@plada.ai` inbox. Open the most recent email.
+**SAY:**
+
+> "And there it is. About seven thousandths of a dollar."
+
+*(~70 words narration + watch time, ~50s)*
+
+---
+
+### 1:30 → 2:10 · Inbound + Cal.com (40s) · TERMINAL → CAL.COM → GOOGLE CALENDAR
+
+**SHOW:** Switch back to the terminal.
+**DO:** Type `pnpm tsx scripts/simulate-reply.ts` and press Enter.
+**SAY** *(as it runs):*
+
+When the inbound body prints:
+> "The prospect replies: yes, interested, this week."
+
+When `intent: interested` prints:
+> "Gpt-4o-mini routed the reply. Interested. Pennies."
+
+When `booking_id` and `meeting_url` print:
+> "Cal.com booking created."
+
+**DO:** Switch to **Tab 5** — https://app.cal.com/bookings. The new event is at the top of the list.
+**SAY:**
+
+> "There is the booking."
+
+**DO:** Switch to **Tab 6** — https://calendar.google.com. The same event lives there too.
+**SAY:**
+
+> "And here is the Google Calendar invite. End to end. Three seconds. Indistinguishable from a human SDR's flow."
+
+*(~50 words, ~40s slow)*
+
+---
+
+### 2:10 → 2:30 · The n8n mirror (20s) · BROWSER
+
+**SHOW:** **Tab 2** — n8n canvas at `http://localhost:5678` with `Zolvo Outbound — LATAM (MX)` open. Whole workflow visible.
+**DO:** Briefly drag your cursor along the chain from left to right.
+**SAY:**
+
+> "Same business logic, visual graph. Same Daniela prompt. Same three tools.
+>
+> The TypeScript path runs in production. The n8n path is what ops can edit without redeploying."
+
+*(~35 words, ~18s slow)*
+
+---
+
+### 2:30 → 2:50 · The numbers (20s) · STRATEGY.md
+
+**SHOW:** `STRATEGY.md` open at **Pillar 2 → Month-18 forecast at a glance** callout (the 8-row table).
+**DO:** Hover your cursor over the table so the eight numbers are obviously visible.
+**SAY:**
+
+> "On the business side. ACV thirteen-point-eight thousand dollars. CAC two thousand. LTV-to-CAC five-point-six. Three-month payback. Gross margin eighty-four percent.
+>
+> Growth is organic — public CFDI calculator, open-source corpus, partner integrations with Conta and Alegra. Anti-churn is a monthly Savings Report. Numbers and plan are in `STRATEGY.md`."
+
+*(~55 words, ~22s slow)*
+
+---
+
+### 2:50 → 3:00 · Close (10s) · ON CAMERA
+
+**SHOW:** Switch back to your face.
+**DO:** Look at camera. Smile.
+**SAY:**
+
+> "Three pillars addressed. One runnable repo. Real CFDI Spanish in your inbox. Real bookings in your calendar.
+>
+> Launch Mexico, Isabela. Gracias."
+
+*(~25 words, ~10s slow)*
+
+(Stop recording at 3:00 sharp.)
+
+---
+
+## Pacing cheat sheet — print this before recording
+
+```
+0:00 ─┬─ 0:15  HOOK · face, 1 sentence each line
+      │
+0:15 ─┼─ 0:40  ARCH · scroll ARCHITECTURE.md once
+      │
+0:40 ─┼─ 1:30  pnpm demo · 5 narrated beats + show inbox
+      │
+1:30 ─┼─ 2:10  simulate-reply · 3 narrated beats + Cal.com + Google Cal
+      │                                                       ◆ climax
+2:10 ─┼─ 2:30  n8n · drag cursor along the chain
+      │
+2:30 ─┼─ 2:50  numbers · hover Pillar 2 callout
+      │
+2:50 ─┴─ 3:00  CLOSE · face, gracias
 ```
 
-**As output streams, narrate the steps in order.** The output prints
-five sections — narrate one sentence per section.
-
-**Step 1 — Picking a fresh lead:**
-
-> "Bocaza Foods — e-commerce alimentos in Mexico City. María Fernanda
-> Robles is the CFO. 820 invoices a month. Her pain points are pagos
-> consolidados from marketplaces and referencias equivocadas in SPEI.
-> Real Mexican SME pains."
-
-**Step 2 — Streaming agent:**
-
-When you see tokens streaming live:
-
-> "That's gpt-4o drafting the email in real time. It's calling our
-> `logInteraction` tool — that's how Daniela commits the draft."
-
-**Step 3 — Retrieved CFDI/SAT context:**
-
-When the similarity scores print:
-
-> "Pgvector retrieved four chunks. The 'pagos consolidados' industry
-> insight and the ERP-objection handler at the top. The system prompt
-> tells Daniela to cite naturally only above 0.82 similarity — these
-> are at 0.62, so she paraphrases the concept rather than copy-pasting
-> regulation."
-
-**Step 4 — Generated email:**
-
-Read the subject aloud and the first sentence:
-
-> "Subject: optimizando la conciliación en Bocaza Foods. Sixty-five
-> words. One question. One soft CTA. Quality validator says PASS — no
-> banned tokens, no em-dashes, no exclamation marks. This is what the
-> CFO sees."
-
-**Step 5 — Cost & ops:**
-
-> "One iteration. Roughly seven thousandths of a dollar per lead.
-> Compared to a human SDR in CDMX at four dollars per cold email —
-> that's 125 times cheaper, and every email is CFDI-aware Spanish."
-
-**Pivot to Supabase Studio (tab 3):**
-
-> "And here's the row in `communications_log`, generated 5 seconds
-> ago. Subject, body, llm_input_tokens, llm_output_tokens, llm_cost_usd
-> — full telemetry per draft. The lead just advanced to `contacted`."
-
-Click `leads` table briefly to show Bocaza Foods at `pipeline_stage = contacted`, `last_contacted_at` stamped.
-
----
-
-### 3:00 → 3:30 — The reply loop: inbound → bookMeeting → Cal.com (30s)
-
-**Show:** Terminal again.
-
-**Type:**
-
-```bash
-pnpm tsx scripts/simulate-reply.ts
-```
-
-**As output streams, narrate:**
-
-> "Now the prospect replies — 'sí, me interesa, esta semana'. The
-> Edge Function would normally receive this via Postmark inbound
-> webhook; for the demo I'm simulating the same code path from
-> terminal. Watch."
-
-When the output shows `intent: interested`:
-
-> "gpt-4o-mini classified the reply as 'interested'. The router model.
-> Cost: a fraction of a cent."
-
-When `booking_id` prints:
-
-> "Cal.com just created a real 30-minute booking. There's the
-> meeting URL."
-
-**Pivot to Cal.com tab:** Show https://app.cal.com/bookings → the new event appears.
-
-**Pivot to Google Calendar tab:** Show the event landed in your Google
-Calendar (via Cal.com → Google sync).
-
-> "Real Cal.com event. Real Google Calendar invite. The prospect's
-> reply walked through classifier, bookMeeting tool, and external
-> calendar integration in under three seconds."
-
-### 3:30 → 4:00 — Same flow, visual (n8n) path (30s)
-
-**Show:** Tab 2 — n8n canvas.
-
-**Say:**
-
-> "Same business logic, visual graph. Both paths read the same Daniela
-> system prompt and call the same three tools — `searchKnowledge`,
-> `bookMeeting`, `logInteraction`. The TypeScript path is what runs in
-> production; the n8n path is what an ops engineer can edit without
-> redeploying."
-
-Walk the diagram with your cursor:
-
-> "Trigger every 15 minutes. Fetch fresh leads from Supabase. Build
-> the RAG query. Embed via OpenAI. Run the `match_lead_context`
-> Postgres function. Build the chat payload with the same tool schemas.
-> Call gpt-4o. Parse the tool call. If the model chose `bookMeeting` —
-> go to Cal.com. Otherwise — log the draft and send via Postmark."
-
-**Click `Execute Workflow`** (top right). Nodes light up green
-left-to-right. Open `Draft Email (OpenAI)` node's output panel to
-show the `tool_calls` JSON with the `logInteraction` arguments.
-
-> "Tool call from gpt-4o, in JSON. Subject, body, channel. The Log
-> Draft node inserts the row. Send via Postmark accepts the email."
-
-**Pivot to gmail (tab 4):**
-
-Refresh inbox. Five new emails from Daniela should appear.
-
-> "Five Mexican Spanish cold emails just landed. Each one is unique to
-> its lead — Bocaza Foods talks about marketplaces, Logística Norte
-> talks about cartas porte, Pago Fácil Pro talks about high-volume
-> partial payments. The CFDI context retrieved per lead is different,
-> so the regulatory citation is different."
-
-Open one email — show the body. Spend ~10 seconds on it.
-
-**Optional — Postmark tab (tab 5):**
-
-> "And on the deliverability side — Postmark Activity shows five
-> sends, five accepted. Real SMTP path, real DKIM, real CFO inbox."
-
----
-
-### 4:00 → 4:20 — Pillar 1: Growth Marketing (20s)
-
-**Show:** `STRATEGY.md` open at Pillar 1.
-
-**Say:**
-
-> "Growth Marketing — five moves, all organic. A public CFDI
-> reconciliation calculator as the lead magnet: CFO uploads their
-> bank statement plus their CFDIs, sees their own unmatched payments
-> quantified — diagnosis given away, cure upsold. Open-sourcing the
-> SAT regulatory corpus on GitHub so every LATAM AI builder embeds
-> it with attribution. Daniela repurposed as a Spanish LinkedIn content
-> engine. Partner integrations with Conta, Alegra, Bind ERP — we earn
-> distribution, they earn retention. Referral mechanics inside every
-> Cal.com confirmation. CAC drops as the network grows."
-
-### 4:20 → 4:40 — Pillar 2: Finance & Sales (20s)
-
-**Show:** `STRATEGY.md` open at Pillar 2 — **hover the cursor over the
-"Month-18 forecast at a glance" callout table so the numbers are on
-screen while you talk.**
-
-**Say:**
-
-> "Finance and Sales — the numbers are on screen. ACV thirteen-point-eight
-> thousand USD blended across three usage-aligned tiers. CAC just over
-> two thousand because Daniela does what an SDR does at one-twenty-fifth
-> the cost. LTV to CAC of five-point-six. Three-month payback. Gross
-> margin eighty-four percent. Net retention above one-twenty driven by
-> channel-add expansion — added bank accounts, Carta Porte, multi-currency
-> — not by seat creep. And the anti-churn lever is a monthly
-> Reconciliation Savings Report — the renewal conversation we never
-> have to schedule."
-
-### 4:40 → 4:55 — ROI (15s)
-
-**Show:** `ARCHITECTURE.md` section 7.
-
-**Say:**
-
-> "Per-customer ROI: an SME at 500 to 1,500 invoices a month loses 4
-> to 12 hours, $76 to $228 USD in recovered analyst hours. Tier-1
-> pricing is below that — three-to-four-x net value on day one.
-> Per-Zolvo: a human SDR in CDMX is $2,500/mo for 600 emails. Daniela
-> is $50/mo for 1,500. 125 times cheaper. Apollo can't write these.
-> The differentiator is the CFDI context, not the AI."
-
----
-
-### 4:55 → 5:00 — Close · ON CAMERA (face visible again, 5s)
-
-**Show:** Switch back to face-to-camera for the sign-off.
-
-**Say:**
-
-> "Three pillars addressed, one runnable repo, real CFDI Spanish in
-> your inbox. Launch Mexico, Isabela. Gracias."
-
-(Stop screen recording at 5:00 sharp.)
-
----
+## Mantras
+
+- One sentence, one breath, one beat.
+- Don't read the screen. Point at it, summarize.
+- If you stumble, keep going. The visuals carry it.
+- The Google Calendar invite is the climax. Land it cleanly.
 
 ## URLs cheat sheet
 
@@ -526,8 +447,8 @@ detail.
 
 ## Submission checklist before you upload to Google Drive
 
-- [ ] Video is exactly 5 minutes (or under — never over)
-- [ ] Face visible at 0:00–0:30 and 4:55–5:00 minimum
+- [ ] Video is **3 minutes or under** (never over — submission rule)
+- [ ] Face visible at 0:00–0:15 and 2:50–3:00 minimum
 - [ ] Voice audible throughout, no background noise
 - [ ] Mexican Spanish examples shown on screen + read aloud
 - [ ] Three pillars explicitly addressed in narration (Growth /
