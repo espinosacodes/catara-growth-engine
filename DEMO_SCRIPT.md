@@ -122,11 +122,10 @@ pnpm test            # → 47 passed
 | 1 | Your code editor (VS Code / Cursor) | `ARCHITECTURE.md` open at the ASCII diagram |
 | 2 | `http://localhost:5678` | n8n canvas with `Zolvo Outbound — LATAM (MX)` open |
 | 3 | `https://supabase.com/dashboard/project/gjqelfxzhpuwlxjhfiff` | Supabase Studio · Table editor → `communications_log` (sorted by `generated_at desc`) |
-| 4 | `https://mail.google.com` | Your gmail inbox |
-| 5 | `https://account.postmarkapp.com` → your Server → **Activity** | Postmark delivery log |
-
-Optional (only if you want the bookMeeting moment):
-| 6 | `https://app.cal.com/bookings` | Cal.com bookings page |
+| 4 | Your `santiago@plada.ai` inbox | Outbound emails arriving from Daniela |
+| 5 | `https://app.cal.com/bookings` | Cal.com booking appears after simulate-reply |
+| 6 | `https://calendar.google.com` | Google Calendar — same event lands here via Cal.com sync |
+| 7 | `https://account.postmarkapp.com/servers/19350738/streams/outbound/activity` | Postmark delivery log (optional, shows `Delivered` status) |
 
 ### 7. Terminal — 130-col wide, dark theme, in the repo dir
 
@@ -262,7 +261,43 @@ Click `leads` table briefly to show Bocaza Foods at `pipeline_stage = contacted`
 
 ---
 
-### 3:00 → 4:00 — Same flow, visual (n8n) path (60s)
+### 3:00 → 3:30 — The reply loop: inbound → bookMeeting → Cal.com (30s)
+
+**Show:** Terminal again.
+
+**Type:**
+
+```bash
+pnpm tsx scripts/simulate-reply.ts
+```
+
+**As output streams, narrate:**
+
+> "Now the prospect replies — 'sí, me interesa, esta semana'. The
+> Edge Function would normally receive this via Postmark inbound
+> webhook; for the demo I'm simulating the same code path from
+> terminal. Watch."
+
+When the output shows `intent: interested`:
+
+> "gpt-4o-mini classified the reply as 'interested'. The router model.
+> Cost: a fraction of a cent."
+
+When `booking_id` prints:
+
+> "Cal.com just created a real 30-minute booking. There's the
+> meeting URL."
+
+**Pivot to Cal.com tab:** Show https://app.cal.com/bookings → the new event appears.
+
+**Pivot to Google Calendar tab:** Show the event landed in your Google
+Calendar (via Cal.com → Google sync).
+
+> "Real Cal.com event. Real Google Calendar invite. The prospect's
+> reply walked through classifier, bookMeeting tool, and external
+> calendar integration in under three seconds."
+
+### 3:30 → 4:00 — Same flow, visual (n8n) path (30s)
 
 **Show:** Tab 2 — n8n canvas.
 
@@ -389,10 +424,14 @@ SUPABASE_URL="https://gjqelfxzhpuwlxjhfiff.supabase.co"
 SERVICE_KEY=$(grep '^SUPABASE_SERVICE_ROLE_KEY=' .env | cut -d= -f2-)
 ORG="00000000-0000-0000-0000-000000000001"
 curl -s -X DELETE "$SUPABASE_URL/rest/v1/communications_log?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Prefer: return=minimal" -o /dev/null
-curl -s -X PATCH "$SUPABASE_URL/rest/v1/leads?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" -d '{"pipeline_stage":"new","last_contacted_at":null,"decision_maker_email":"santiagoespinosagiraldo1@gmail.com"}' -o /dev/null
+curl -s -X DELETE "$SUPABASE_URL/rest/v1/meetings?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Prefer: return=minimal" -o /dev/null
+curl -s -X PATCH "$SUPABASE_URL/rest/v1/leads?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" -d '{"pipeline_stage":"new","last_contacted_at":null,"decision_maker_email":"santiago@plada.ai"}' -o /dev/null
 
-# code-path demo
+# code-path demo — outbound
 pnpm demo
+
+# simulate the prospect replying "interested" — inbound + Cal.com booking
+pnpm tsx scripts/simulate-reply.ts
 
 # n8n (if not running)
 docker compose up -d n8n
