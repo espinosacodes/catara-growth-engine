@@ -326,17 +326,21 @@ Open one email — show the body. Spend ~10 seconds on it.
 
 ### 4:20 → 4:40 — Pillar 2: Finance & Sales (20s)
 
-**Show:** `STRATEGY.md` open at Pillar 2.
+**Show:** `STRATEGY.md` open at Pillar 2 — **hover the cursor over the
+"Month-18 forecast at a glance" callout table so the numbers are on
+screen while you talk.**
 
 **Say:**
 
-> "Pricing: three usage-aligned tiers from MXN $4,900 to $39,900,
-> billed on reconciled invoice volume. Expansion revenue by added
-> bank accounts and channels — not by seats. The anti-churn lever
-> is a monthly Reconciliation Savings Report — every customer's CFO
-> gets numbers showing hours saved, errors avoided, SAT exposure
-> closed. Renewal conversation we never have to schedule. Modeled
-> LTV-to-CAC at 5.6× with 3-month payback. Numbers in STRATEGY.md."
+> "Finance and Sales — the numbers are on screen. ACV thirteen-point-eight
+> thousand USD blended across three usage-aligned tiers. CAC just over
+> two thousand because Daniela does what an SDR does at one-twenty-fifth
+> the cost. LTV to CAC of five-point-six. Three-month payback. Gross
+> margin eighty-four percent. Net retention above one-twenty driven by
+> channel-add expansion — added bank accounts, Carta Porte, multi-currency
+> — not by seat creep. And the anti-churn lever is a monthly
+> Reconciliation Savings Report — the renewal conversation we never
+> have to schedule."
 
 ### 4:40 → 4:55 — ROI (15s)
 

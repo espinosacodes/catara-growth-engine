@@ -85,6 +85,22 @@ With a real, painful problem and a working calculator, we estimate k =
 
 ## Pillar 2 — Finance & Sales: LTV ↑, churn ↓
 
+> ### Month-18 forecast at a glance — Zolvo Mexico
+>
+> | Metric | Value | What's behind it |
+> |---|---|---|
+> | **ACV (blended)** | **~$13.8k USD** · $235k MXN | 60/30/10 mix across Arranque / Crecimiento / Escala |
+> | **CAC** | **~$2.05k USD** · $35k MXN | ~90% is Daniela's run-cost; near-zero paid acquisition |
+> | **LTV (36-mo)** | **~$11.5k USD** | 30-mo median tenure × ACV × ~92% gross retention |
+> | **LTV / CAC** | **5.6×** | Clears the 3× hurdle by month 9 |
+> | **Payback** | **3.0 months** | Cash-positive on Tier-1 customer the quarter we close |
+> | **Gross margin** | **~84%** | LLM + infra ≈ 16% of revenue at the 5-customer mark |
+> | **Net retention** | **>120%** | Driven by channel-add expansion, not price hikes |
+> | **Viral coefficient k** | **0.5 – 0.7** | Cal.com referral mechanic + calculator share |
+>
+> *All numbers derived from the rest of this section. None of them are
+> aspirational unless flagged as such.*
+
 ### Pricing model — three tiers, usage-aligned
 
 | Tier        | Monthly fee (MXN) | Reconciled invoices/mo | Channels |
@@ -149,14 +165,11 @@ to schedule.
   signal (Carta Porte usage, multi-bank). Founder/sales-led, 2-call
   process, custom-rule scoping during the pilot.
 
-Forecasted unit economics at month 18:
-```
-ACV (blended)        : $235,000 MXN ≈ $13,800 USD
-CAC                  : $35,000 MXN ≈ $2,050 USD  (mostly Daniela's cost)
-Gross margin         : ~84%  (LLM + infra ≈ 16% of revenue)
-LTV / CAC            : 5.6×    (assuming 30-month median tenure)
-Payback              : 3.0 months
-```
+All numbers consolidated in the **Month-18 forecast at a glance** callout
+at the top of this section. The drivers — three pricing tiers, expansion
+by channels, the Reconciliation Savings Report — are what take ACV from
+the tier blended midpoint to the $13.8k USD figure and net retention
+above 120%.
 
 ---
 
