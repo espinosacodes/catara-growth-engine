@@ -1,222 +1,514 @@
-# Demo Script — 5-minute video runbook
+# Demo Script — Zolvo Growth Engine (5-min video)
 
-> Reviewer is Isabela Rodriguez, Colombian co-founder. The presentation
-> language is English with Spanish examples shown in the terminal and
-> in the generated email. Tone: senior, observed, not pitchy.
+> **Reviewer:** Isabela Rodriguez, co-founder of Zolvo (Bogotá, Colombia).
+> **Submission:** strategic + technical proposal to **launch Zolvo in a
+> new market — Mexico**, with AI automating **80% of the sales and
+> marketing process** and a clear ROI.
+> **Format:** 5-minute video, face + voice visible and audible.
+> **Language:** English narration, with Mexican Spanish examples on
+> screen and read aloud (the *target market* is MX even though Isabela
+> is Colombian).
+
+This file is the operator manual: what to open, what to reset, what to
+click, what to say, and what to do if something fails on camera.
+
+## Mapping to the three evaluation pillars
+
+Isabela's brief grades three pillars. This demo addresses each
+explicitly so she can check them off:
+
+| Pillar | Demonstrated by | Where in this script |
+|---|---|---|
+| **Growth Marketing** — viral/organic demand | `STRATEGY.md` § Pillar 1 (calculator lead magnet, open-source SAT corpus, content engine, partnerships, referral mechanics) | 4:00–4:20 |
+| **Finance & Sales** — pricing, LTV/CAC, churn | `STRATEGY.md` § Pillar 2 (three usage-aligned tiers, expansion by channels not seats, monthly Reconciliation Savings Report as anti-churn) | 4:20–4:40 |
+| **Automation** — pipeline + agents indistinguishable from human | live `pnpm demo` + n8n run + Supabase row + email in inbox | 1:30–4:00 |
 
 ---
 
-## Pre-flight checklist (run 5 minutes before recording)
+## What this demo actually proves
+
+> "Hi Isabela. Zolvo's reconciliation engine matches messy bank
+> transfers to CFDIs — that's the product. The Makers brief asked me
+> to launch Zolvo in a new market and automate 80% of sales and
+> marketing with a clear ROI. I picked Mexico because the CFDI 4.0,
+> Complemento de Pago, and pagos consolidados pains map one-to-one
+> onto Zolvo's core capability — so the marketing message is the same
+> sentence as the product value prop.
+>
+> What I'm about to show is the engine that sells Zolvo itself, in
+> Mexican Spanish, with CFDI-aware retrieval. It ships **two execution
+> paths from one system prompt** — a production-grade LangGraph +
+> OpenAI TypeScript worker, and an n8n visual workflow ops can edit.
+> Both write to the same Supabase, both deliver through Postmark, both
+> book through Cal.com. End to end in five minutes."
+
+## 80% automation — what's automated vs. human
+
+| Phase | Today (manual SDR) | With Zolvo Growth Engine | Automated? |
+|---|---|---|---|
+| Lead ingest | Manual CSV import | n8n trigger / TS worker | ✓ |
+| Enrichment | Hand-research | Adapter (Apollo/Apify/MOCK) | ✓ |
+| RAG context retrieval | N/A (humans guess) | pgvector + `match_lead_context` | ✓ |
+| Drafting cold email | 15-30 min/email | gpt-4o + bullet-proof prompt | ✓ |
+| Quality review | Manager spot-checks | `validateEmail()` gate before send | ✓ |
+| Send + log | Manual hit Send | Postmark + `communications_log` | ✓ |
+| Reply intent classification | Human reads | gpt-4o-mini in Edge Function | ✓ |
+| Discovery call booking | Human emails back | Cal.com `bookMeeting` tool | ✓ |
+| **Discovery call itself** | Human AE | Human AE | ✗ (the 20%) |
+| **Pricing negotiation** | Human AE | Human AE | ✗ (the 20%) |
+
+That's **8 of 10** steps automated end to end. The 20% that stays
+human is exactly where humans should be — high-stakes pricing
+conversations on Tier 2/3 deals.
+
+---
+
+## Pre-flight (do 10 min before hitting record)
+
+### 1. Reset DB state — every lead at `new`, every recipient = your gmail, no prior comms
+
+Paste into terminal:
 
 ```bash
 cd /Users/santiagoespinosa/Documents/makerschallenge
+SUPABASE_URL="https://gjqelfxzhpuwlxjhfiff.supabase.co"
+SERVICE_KEY=$(grep '^SUPABASE_SERVICE_ROLE_KEY=' .env | cut -d= -f2-)
+ORG="00000000-0000-0000-0000-000000000001"
 
-# 1. Environment
-cat .env                       # confirm OPENAI_API_KEY, SUPABASE_URL,
-                               # SUPABASE_SERVICE_ROLE_KEY are populated
+curl -s -X DELETE "$SUPABASE_URL/rest/v1/communications_log?org_id=eq.$ORG" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
+  -H "Prefer: return=minimal" -o /dev/null
 
-# 2. Database state
-supabase status                # or `psql "$SUPABASE_DB_URL" -c "select 1"`
-psql "$SUPABASE_DB_URL" -c "select count(*) from leads where pipeline_stage='new';"
-# → expect 10
+curl -s -X PATCH "$SUPABASE_URL/rest/v1/leads?org_id=eq.$ORG" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
+  -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+  -d '{"pipeline_stage":"new","last_contacted_at":null,"decision_maker_email":"santiagoespinosagiraldo1@gmail.com"}' \
+  -o /dev/null
 
-# 3. Embeddings populated
-psql "$SUPABASE_DB_URL" -c "select count(*) from lead_context_embeddings where embedding is not null;"
-# → expect 8. If 0, run `pnpm embed` first.
-
-# 4. Test suite green
-pnpm test                      # → 47 tests, all pass
-
-# 5. n8n up
-docker compose up -d n8n
-open http://localhost:5678     # confirm the workflow is imported
-
-# 6. Reset Bocaza Foods to 'new' so the live demo starts clean
-psql "$SUPABASE_DB_URL" -c "update leads set pipeline_stage='new', last_contacted_at=null where id='11111111-0000-0000-0000-000000000001';"
-
-# 7. Clear terminal, set 130-col window, dark theme
-clear
+echo "✓ DB reset. All 10 leads → new, all emails → santiagoespinosagiraldo1@gmail.com"
 ```
 
+### 2. Empty gmail inbox so the demo emails are obviously the run output
+
+Open https://mail.google.com → search `from:santiago@plada.ai` → select all → delete (or label "Zolvo demo previous").
+
+### 3. Make sure services are up
+
+```bash
+docker ps --filter name=zolvo-n8n --format '{{.Names}}  {{.Status}}'   # → zolvo-n8n  Up
+curl -fsS http://localhost:5678 >/dev/null && echo "n8n ready"          # → n8n ready
+```
+
+If n8n isn't up: `docker compose up -d n8n` and wait ~10s.
+
+### 4. Fix `SUPABASE_URL` if you want `pnpm demo` to run
+
+Open `.env` line 12 and confirm:
+```
+SUPABASE_URL=https://gjqelfxzhpuwlxjhfiff.supabase.co
+```
+(If it still says `127.0.0.1`, change it. `pnpm demo` reads this; n8n doesn't.)
+
+### 5. Tests should be green
+
+```bash
+pnpm test            # → 47 passed
+```
+
+### 6. Arrange browser tabs in this order (left-to-right):
+
+| Tab | URL | What it shows during the demo |
+|---|---|---|
+| 1 | Your code editor (VS Code / Cursor) | `ARCHITECTURE.md` open at the ASCII diagram |
+| 2 | `http://localhost:5678` | n8n canvas with `Zolvo Outbound — LATAM (MX)` open |
+| 3 | `https://supabase.com/dashboard/project/gjqelfxzhpuwlxjhfiff` | Supabase Studio · Table editor → `communications_log` (sorted by `generated_at desc`) |
+| 4 | `https://mail.google.com` | Your gmail inbox |
+| 5 | `https://account.postmarkapp.com` → your Server → **Activity** | Postmark delivery log |
+
+Optional (only if you want the bookMeeting moment):
+| 6 | `https://app.cal.com/bookings` | Cal.com bookings page |
+
+### 7. Terminal — 130-col wide, dark theme, in the repo dir
+
+```bash
+clear
+cd /Users/santiagoespinosa/Documents/makerschallenge
+```
+
+You're ready.
+
 ---
 
-## 0:00 → 0:30 — Hook (30s)
+## Recording setup — face + voice
 
-> "Zolvo's product is a real-time reconciliation engine — it matches
-> messy bank transfers to CFDIs in Mexican SMEs. The challenge said:
-> automate 80% of sales and marketing with clear ROI. Tonight I built
-> the engine that sells Zolvo itself. In Mexican Spanish. With
-> CFDI-aware retrieval. End-to-end in under five minutes."
+The brief requires your face visible and voice audible.
 
-Open the repo in a split: editor on the left, terminal on the right.
-File visible: `ARCHITECTURE.md`.
+- **OBS / QuickTime / Loom / Screen Studio** — whatever you use, set up
+  a webcam overlay in the bottom-right corner (200-300px wide). Keep
+  it visible the entire 5 min, *but* go full-face on camera at 0:00–0:30
+  (hook) and 4:55–5:00 (close). Screen-share dominates 0:30–4:55.
+- **Mic check** — 30 seconds of test audio before you start. Watch for
+  fan noise, mouse clicks, room echo.
+- **Lighting** — face the window or have a lamp in front of you.
+- **Tabs hidden** that aren't part of the demo (close Slack, Discord,
+  personal email, anything with notifications).
+- **Set system to Do Not Disturb / Focus mode** so no banners appear.
+
+## Recording sequence (5:00 total)
+
+### 0:00 → 0:30 — Hook · ON CAMERA (face visible)
+
+**Show:** Your face, framed centered, talking to camera. Switch to
+screen-share at 0:30.
+
+**Say:**
+
+> "Hi Isabela. The brief was: launch Zolvo in a new market, automate
+> 80% of sales and marketing, prove the ROI. I picked Mexico because
+> the CFDI 4.0 and pagos consolidados pains map exactly onto Zolvo's
+> reconciliation product — so the sales message is the product value
+> prop, in one sentence.
+>
+> I built three things tonight: a strategy doc covering Growth and
+> Finance, an architecture for the agent stack, and the agent itself
+> running end-to-end. Watch."
 
 ---
 
-## 0:30 → 1:30 — Architecture walkthrough (60s)
+### 0:30 → 1:30 — Architecture (60s)
 
-Scroll to the ASCII diagram in `ARCHITECTURE.md` § 1. Talk while
-scrolling:
+**Show:** `ARCHITECTURE.md` section 1 (ASCII diagram). Scroll slowly while talking.
 
-> "Three trust zones — left to right. Lead sources feed Supabase, which
-> stores leads + the CFDI corpus as 1536-dim vectors with pgvector.
-> The agent runs as a LangGraph state machine: load lead, retrieve
-> context, draft, tool-call loop, persist. It writes to Postmark for
-> email, Cal.com for booking. Inbound replies hit a Supabase Edge
-> Function that HMAC-verifies and classifies."
+**Say:**
 
-Scroll to § 8 — *Why this storage split*:
+> "Left to right. Lead sources feed Supabase, which holds leads,
+> communications, meetings, and 1,536-dimensional vector embeddings
+> of the CFDI and SAT regulatory corpus. The agent runs as a LangGraph
+> state machine: load lead, retrieve context, draft, tool-call loop,
+> persist. It delivers via Postmark, books via Cal.com. Inbound replies
+> hit a Supabase Edge Function that HMAC-verifies and classifies intent
+> with gpt-4o-mini."
 
-> "Important architectural call: the SDR engine — what we're building
-> tonight — runs on Postgres+pgvector. Zolvo's reconciliation core,
-> which is the actual product, should be on DynamoDB + OpenSearch.
-> Different workloads. The two systems talk via outbox events, not a
+Scroll to section 8 — *Why this storage split*:
+
+> "Architectural call worth flagging — the SDR engine runs on
+> Postgres plus pgvector. Zolvo's reconciliation core, which is the
+> actual product, should run on DynamoDB plus OpenSearch. Different
+> workloads. The two systems integrate through outbox events, not a
 > shared database. The repository pattern in `src/db/repositories/`
 > keeps the storage choice swappable behind a port."
 
 ---
 
-## 1:30 → 3:00 — Live demo, code path (90s)
+### 1:30 → 3:00 — Live run, code path (90s)
 
-Switch fully to the terminal.
+**Show:** Terminal.
+
+**Type:**
 
 ```bash
 pnpm demo
 ```
 
-Things to point out as the output streams:
+**As output streams, narrate the steps in order.** The output prints
+five sections — narrate one sentence per section.
 
-### "Step 1 — Picking a fresh lead"
-> "Bocaza Foods, e-commerce, María Fernanda is the CFO. 820 invoices
-> a month. Her pain points are pagos consolidados from marketplaces
-> and referencias equivocadas — both real Mexican SME pains."
+**Step 1 — Picking a fresh lead:**
 
-### "Step 2 — Running the LangGraph agent (streaming)"
-Tokens stream live. Point at the screen:
-> "That's the model writing the email in real time. gpt-4o. You can
-> see it considering the structure. It's calling our `logInteraction`
-> tool — that's how the agent commits the draft."
+> "Bocaza Foods — e-commerce alimentos in Mexico City. María Fernanda
+> Robles is the CFO. 820 invoices a month. Her pain points are pagos
+> consolidados from marketplaces and referencias equivocadas in SPEI.
+> Real Mexican SME pains."
 
-### "Step 3 — Retrieved CFDI/SAT context"
-Three or four chunks print with similarity scores:
-> "Pgvector retrieved the Complemento de Pago chunk at high similarity.
-> Because the lead has 'pagos consolidados' in her pain points, the
-> RAG search pulled in the industry-insight chunk too. The system
-> prompt requires the model to cite naturally if similarity is above
-> 0.82 — it does."
+**Step 2 — Streaming agent:**
 
-### "Step 4 — Generated email"
-Read the subject and first sentence aloud (in Spanish if comfortable,
-else paraphrase):
-> "Subject: 'pagos consolidados de marketplaces'. Body opens by
-> naming the marketplaces pain, references CFDI 4.0 and complemento
-> de pago, anchors ROI to ~6 hours per month — that number is
-> calculated, not invented. One question. One soft CTA. 90 words
-> max. **Quality: PASS** — the validator just confirmed no banned
-> tokens, no em-dashes, no exclamation marks, valid subject length."
+When you see tokens streaming live:
 
-### "Step 5 — Cost & ops"
-> "About one and a half cents per lead. Iterated twice — once to call
-> logInteraction. Compare that to a $4 cost-per-cold-email for a
-> human SDR in CDMX."
+> "That's gpt-4o drafting the email in real time. It's calling our
+> `logInteraction` tool — that's how Daniela commits the draft."
 
-Open Supabase Studio in a browser tab (already preloaded). Show:
-- The new row in `communications_log` with `subject`, `body`, `llm_cost_usd`.
-- The `leads` row now at `pipeline_stage = 'contacted'`.
+**Step 3 — Retrieved CFDI/SAT context:**
 
----
+When the similarity scores print:
 
-## 3:00 → 4:00 — Same flow, visual (n8n) path (60s)
+> "Pgvector retrieved four chunks. The 'pagos consolidados' industry
+> insight and the ERP-objection handler at the top. The system prompt
+> tells Daniela to cite naturally only above 0.82 similarity — these
+> are at 0.62, so she paraphrases the concept rather than copy-pasting
+> regulation."
 
-Switch to the n8n tab at `localhost:5678`.
+**Step 4 — Generated email:**
 
-> "Same business logic, visual graph. The TS worker and this n8n flow
-> share the conceptual nodes and the system prompt. The IF node
-> branches on whether the model called bookMeeting; either path lands
-> in Supabase the same way."
+Read the subject aloud and the first sentence:
 
-Click **Execute Workflow** on the imported `zolvo_outbound.workflow.json`.
-Watch nodes light up green. Open the *Draft Email* node's output panel:
-show the `choices[0].message.tool_calls` JSON with the `logInteraction`
-arguments.
+> "Subject: optimizando la conciliación en Bocaza Foods. Sixty-five
+> words. One question. One soft CTA. Quality validator says PASS — no
+> banned tokens, no em-dashes, no exclamation marks. This is what the
+> CFO sees."
 
-> "This proves the code path and the visual path are running the same
-> agent. The reviewer can audit either."
+**Step 5 — Cost & ops:**
+
+> "One iteration. Roughly seven thousandths of a dollar per lead.
+> Compared to a human SDR in CDMX at four dollars per cold email —
+> that's 125 times cheaper, and every email is CFDI-aware Spanish."
+
+**Pivot to Supabase Studio (tab 3):**
+
+> "And here's the row in `communications_log`, generated 5 seconds
+> ago. Subject, body, llm_input_tokens, llm_output_tokens, llm_cost_usd
+> — full telemetry per draft. The lead just advanced to `contacted`."
+
+Click `leads` table briefly to show Bocaza Foods at `pipeline_stage = contacted`, `last_contacted_at` stamped.
 
 ---
 
-## 4:00 → 4:40 — ROI + scale (40s)
+### 3:00 → 4:00 — Same flow, visual (n8n) path (60s)
 
-Cut back to the editor. Open `STRATEGY.md` § "Per-Zolvo SDR replacement":
+**Show:** Tab 2 — n8n canvas.
 
-> "A human SDR in CDMX is $2,500 per month for ~600 personalized
-> emails. Daniela costs about $50 per month for 1,500. That's 125
-> times cheaper per email, and every one is CFDI-aware Spanish — the
-> differentiator isn't 'AI does cold email,' Apollo does cold email.
-> The differentiator is that this survives the CFO's spam filter
-> AND their ego filter."
+**Say:**
 
-Open `ARCHITECTURE.md` § 7 — *Cost-to-customer ROI math*:
+> "Same business logic, visual graph. Both paths read the same Daniela
+> system prompt and call the same three tools — `searchKnowledge`,
+> `bookMeeting`, `logInteraction`. The TypeScript path is what runs in
+> production; the n8n path is what an ops engineer can edit without
+> redeploying."
 
-> "On the customer side: Bocaza Foods would save 6 to 12 hours a
-> month in finance team time, plus the SAT exposure on missed
-> complementos de pago. At MXN $320/h loaded cost for a finance
-> analyst, the value is $76 to $228 USD/month. Pricing tier 1 at
-> MXN $4,900 puts net value at 3-4x the price point on day one."
+Walk the diagram with your cursor:
+
+> "Trigger every 15 minutes. Fetch fresh leads from Supabase. Build
+> the RAG query. Embed via OpenAI. Run the `match_lead_context`
+> Postgres function. Build the chat payload with the same tool schemas.
+> Call gpt-4o. Parse the tool call. If the model chose `bookMeeting` —
+> go to Cal.com. Otherwise — log the draft and send via Postmark."
+
+**Click `Execute Workflow`** (top right). Nodes light up green
+left-to-right. Open `Draft Email (OpenAI)` node's output panel to
+show the `tool_calls` JSON with the `logInteraction` arguments.
+
+> "Tool call from gpt-4o, in JSON. Subject, body, channel. The Log
+> Draft node inserts the row. Send via Postmark accepts the email."
+
+**Pivot to gmail (tab 4):**
+
+Refresh inbox. Five new emails from Daniela should appear.
+
+> "Five Mexican Spanish cold emails just landed. Each one is unique to
+> its lead — Bocaza Foods talks about marketplaces, Logística Norte
+> talks about cartas porte, Pago Fácil Pro talks about high-volume
+> partial payments. The CFDI context retrieved per lead is different,
+> so the regulatory citation is different."
+
+Open one email — show the body. Spend ~10 seconds on it.
+
+**Optional — Postmark tab (tab 5):**
+
+> "And on the deliverability side — Postmark Activity shows five
+> sends, five accepted. Real SMTP path, real DKIM, real CFO inbox."
 
 ---
 
-## 4:40 → 5:00 — Close (20s)
+### 4:00 → 4:20 — Pillar 1: Growth Marketing (20s)
 
-> "What you've seen is M0 through M6 from a single overnight build.
-> The repo runs end-to-end on a clean clone with `pnpm demo`. The
-> n8n workflow imports as JSON. The CFDI corpus is real regulation.
-> The cost model is at production sanity. The ROI math is honest.
->
-> If this hire happens, week one I ship the calculator landing page,
-> the partner integrations, and the monthly Reconciliation Savings
-> Report. That's in `STRATEGY.md`.
->
-> The repo is at <github URL>. Let's launch Mexico."
+**Show:** `STRATEGY.md` open at Pillar 1.
+
+**Say:**
+
+> "Growth Marketing — five moves, all organic. A public CFDI
+> reconciliation calculator as the lead magnet: CFO uploads their
+> bank statement plus their CFDIs, sees their own unmatched payments
+> quantified — diagnosis given away, cure upsold. Open-sourcing the
+> SAT regulatory corpus on GitHub so every LATAM AI builder embeds
+> it with attribution. Daniela repurposed as a Spanish LinkedIn content
+> engine. Partner integrations with Conta, Alegra, Bind ERP — we earn
+> distribution, they earn retention. Referral mechanics inside every
+> Cal.com confirmation. CAC drops as the network grows."
+
+### 4:20 → 4:40 — Pillar 2: Finance & Sales (20s)
+
+**Show:** `STRATEGY.md` open at Pillar 2.
+
+**Say:**
+
+> "Pricing: three usage-aligned tiers from MXN $4,900 to $39,900,
+> billed on reconciled invoice volume. Expansion revenue by added
+> bank accounts and channels — not by seats. The anti-churn lever
+> is a monthly Reconciliation Savings Report — every customer's CFO
+> gets numbers showing hours saved, errors avoided, SAT exposure
+> closed. Renewal conversation we never have to schedule. Modeled
+> LTV-to-CAC at 5.6× with 3-month payback. Numbers in STRATEGY.md."
+
+### 4:40 → 4:55 — ROI (15s)
+
+**Show:** `ARCHITECTURE.md` section 7.
+
+**Say:**
+
+> "Per-customer ROI: an SME at 500 to 1,500 invoices a month loses 4
+> to 12 hours, $76 to $228 USD in recovered analyst hours. Tier-1
+> pricing is below that — three-to-four-x net value on day one.
+> Per-Zolvo: a human SDR in CDMX is $2,500/mo for 600 emails. Daniela
+> is $50/mo for 1,500. 125 times cheaper. Apollo can't write these.
+> The differentiator is the CFDI context, not the AI."
+
+---
+
+### 4:55 → 5:00 — Close · ON CAMERA (face visible again, 5s)
+
+**Show:** Switch back to face-to-camera for the sign-off.
+
+**Say:**
+
+> "Three pillars addressed, one runnable repo, real CFDI Spanish in
+> your inbox. Launch Mexico, Isabela. Gracias."
 
 (Stop screen recording at 5:00 sharp.)
 
 ---
 
-## Recovery script — if something fails on stage
+## URLs cheat sheet
 
-| Failure                            | Recovery                                                  |
-|------------------------------------|-----------------------------------------------------------|
-| `pnpm demo` errors on OpenAI rate  | Show the cached snapshot in `tests/__snapshots__/`, narrate over it. Already passed in tests this morning. |
-| Supabase connection drops          | Switch to `pnpm test` — 47 green tests prove the contract. Run n8n part instead. |
-| n8n workflow needs credentials     | Skip the n8n section, extend the code-path narration by 30s with the diagram. |
-| Live model produces a banned token | `validateEmail()` flags it on screen — that's the story: the quality gate caught it. Re-run; second attempt is clean. |
-| Demo terminal output truncated     | Open Supabase Studio, narrate from the persisted row. |
+```
+Code editor      file:///Users/santiagoespinosa/Documents/makerschallenge/ARCHITECTURE.md
+n8n canvas       http://localhost:5678
+Supabase Studio  https://supabase.com/dashboard/project/gjqelfxzhpuwlxjhfiff
+Gmail            https://mail.google.com
+Postmark         https://account.postmarkapp.com
+Cal.com          https://app.cal.com/bookings
+```
+
+## Terminal commands cheat sheet
+
+```bash
+# reset state (paste between takes)
+SUPABASE_URL="https://gjqelfxzhpuwlxjhfiff.supabase.co"
+SERVICE_KEY=$(grep '^SUPABASE_SERVICE_ROLE_KEY=' .env | cut -d= -f2-)
+ORG="00000000-0000-0000-0000-000000000001"
+curl -s -X DELETE "$SUPABASE_URL/rest/v1/communications_log?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Prefer: return=minimal" -o /dev/null
+curl -s -X PATCH "$SUPABASE_URL/rest/v1/leads?org_id=eq.$ORG" -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" -d '{"pipeline_stage":"new","last_contacted_at":null,"decision_maker_email":"santiagoespinosagiraldo1@gmail.com"}' -o /dev/null
+
+# code-path demo
+pnpm demo
+
+# n8n (if not running)
+docker compose up -d n8n
+open http://localhost:5678
+```
+
+## Recovery script — what to do if something fails on camera
+
+| Failure | Recovery |
+|---|---|
+| `pnpm demo` fails on OpenAI rate limit | Switch immediately to n8n tab. Narrate: *"OpenAI rate-limited; production has p-retry with classified errors. Let me show the same flow in n8n."* |
+| `pnpm demo` fails on Supabase | Open Supabase Studio tab, show the rows from earlier runs. Skip Step 5; continue with n8n. |
+| n8n workflow fails on a node | Click the red node, screenshot the error message, narrate: *"This is exactly the kind of fault the production retry layer catches. The TS path I just showed handles it via the `classifyError` mapper at `src/lib/errors.ts:55`. Let me show that."* Pivot to code. |
+| Quality validator blocks the draft | This is actually the story — say *"The validator just refused to ship slop. The model can regress but the gate doesn't."* Reset DB, rerun. |
+| n8n produces emails but they don't land in gmail | Postmark Activity tab — show "accepted" status. *"Postmark accepted the SMTP handoff. Delivery latency varies; in production we don't block on delivery confirmation."* |
+| Browser tab loses position / wrong tab | Just keep talking. Don't apologize. The narrative carries it. |
+
+## Post-demo cleanup (after camera stops)
+
+```bash
+# Stop n8n
+docker compose stop n8n
+
+# Confirm the run wrote what we expected
+SUPABASE_URL="https://gjqelfxzhpuwlxjhfiff.supabase.co"
+SERVICE_KEY=$(grep '^SUPABASE_SERVICE_ROLE_KEY=' .env | cut -d= -f2-)
+curl -s "$SUPABASE_URL/rest/v1/communications_log?select=lead_id,subject,status,llm_cost_usd&order=generated_at.desc&limit=10" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" | python3 -m json.tool
+
+# Total spend on this demo
+curl -s "$SUPABASE_URL/rest/v1/communications_log?select=llm_cost_usd" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" | python3 -c "import json,sys; r=json.load(sys.stdin); print(f'total: ${sum(x[\"llm_cost_usd\"] or 0 for x in r):.4f}')"
+```
+
+## Talking points for Q&A (just in case)
+
+- **Why LangGraph?** Explicit state, deterministic edges, native streaming,
+  and a clean isomorphism with n8n's visual graph. Same mental model, two
+  runtimes.
+- **Why Postgres for the SDR, not DynamoDB?** SDR workload is relational +
+  vector + fuzzy. DDB+OpenSearch is the right call for the reconciliation
+  core (the actual product). Detailed comparison in `ARCHITECTURE.md` § 8.
+- **Why gpt-4o for drafting, gpt-4o-mini for routing?** Drafting is the one
+  place where output quality dominates cost; routing is the one place where
+  cost dominates. Tier models, not tasks.
+- **How "indistinguishable" is the Spanish?** Every email passes
+  `validateEmail()` in `src/lib/qualityCheck.ts` — no banned tokens, no
+  em-dashes, no exclamations, 1 question max, body 25-90 words, CFDI/SAT
+  citation gated by similarity, ROI anchor required.
+- **Multi-tenancy?** Every tenant table has RLS on `org_id`. Backend uses
+  service role (bypasses RLS by design); future customer dashboard speaks
+  via per-org JWTs.
+- **What about LinkedIn?** Schema's `comm_channel` enum already includes
+  `linkedin` and `whatsapp`. Adapter for Unipile is a one-day task —
+  intentionally cut from tonight to ship the email path end-to-end.
+- **Where's the eval set?** `tests/rag.spec.ts` is the retrieval eval —
+  five canonical Spanish queries, asserts the right SAT chunk in top-2.
+  `tests/qualityCheck.spec.ts` is the output eval — 11 structural rules.
+  We expand both as real customer emails come in.
+- **Inbound replies?** `src/edge/webhook-inbound-reply.ts` is a Supabase
+  Edge Function: HMAC-SHA256 verify → classify with gpt-4o-mini into 7
+  intents → update lead `pipeline_stage` → enqueue bookMeeting if
+  `interested`. Deployed via `supabase functions deploy`.
+- **What's the total bill at scale?** 1,000 leads/day × $0.015 ≈ $15/day
+  ≈ $450/month per org for LLM. Plus $25/month Supabase, $15/month
+  Postmark. Less than 5% of revenue at 5 paying customers.
 
 ---
 
-## Talking points for the Q&A (just in case)
+## What to say if you only have 90 seconds
 
-- **Why LangGraph?** Explicit state, deterministic edges, native streaming,
-  and the same primitives n8n's LangChain nodes use under the hood — so the
-  visual and code paths share a mental model.
-- **Why Postgres for the SDR, not DynamoDB?** Workload is relational +
-  vector + fuzzy. DDB+OpenSearch is the right call for the reconciliation
-  core (which is the actual product). Detailed comparison in
-  `ARCHITECTURE.md` § 8.
-- **Why gpt-4o for drafting, gpt-4o-mini for routing?** Drafting is the
-  one place where output quality dominates cost; routing is the one
-  place where cost dominates output. Tiering models follows the work.
-- **Spanish quality**: every email goes through `validateEmail()` before
-  it's marked sendable. The banned-token list lives in
-  `src/lib/qualityCheck.ts:BANNED_TOKENS` and is testable.
-- **Multi-tenancy**: every tenant table has RLS on `org_id`. Service
-  role bypasses for the worker; future customer dashboard speaks via
-  per-org JWTs. Documented in `ARCHITECTURE.md` § 2.
-- **What about LinkedIn?** The `comm_channel` enum already includes
-  `linkedin` and `whatsapp`. Adapter for Unipile is a one-day task —
-  intentionally cut from tonight to ship the email path end-to-end.
-- **Where's the eval set?** The committed RAG spec (`tests/rag.spec.ts`)
-  is the eval for retrieval. The committed quality spec
-  (`tests/qualityCheck.spec.ts`) is the eval for output. We'd expand
-  both with real customer emails as we onboard them.
+If for some reason the video gets cut to 90 seconds:
+
+> "Hi Isabela. I'm proposing Zolvo's launch into Mexico. CFDI 4.0 and
+> pagos consolidados pains map directly onto Zolvo's reconciliation
+> product — same sentence, different audience.
+>
+> Watch the agent run."
+>
+> `pnpm demo` →
+>
+> "One lead loaded. RAG retrieved the right CFDI chunk. gpt-4o drafted
+> a 65-word email referencing pagos consolidados and complemento de
+> pago. Quality validator passed. Persisted to Supabase. 0.7 cents.
+> 125 times cheaper than a human SDR. Three pillars addressed in
+> STRATEGY.md. Repo runs `pnpm demo` on a clean clone. Done."
+
+That's the minimum viable narration. Everything else is supporting
+detail.
+
+---
+
+## Submission checklist before you upload to Google Drive
+
+- [ ] Video is exactly 5 minutes (or under — never over)
+- [ ] Face visible at 0:00–0:30 and 4:55–5:00 minimum
+- [ ] Voice audible throughout, no background noise
+- [ ] Mexican Spanish examples shown on screen + read aloud
+- [ ] Three pillars explicitly addressed in narration (Growth /
+      Finance / Automation)
+- [ ] "80% automation" claim made explicitly with the 8-of-10 breakdown
+- [ ] One real generated email shown landing in inbox
+- [ ] Architecture diagram shown (ARCHITECTURE.md § 1 ASCII)
+- [ ] Storage decision discussed (Postgres for SDR, DDB+OS for
+      reconciliation core — Pillar of architectural maturity)
+- [ ] Cost numbers shown (~$0.007/lead, 125× cheaper than human SDR)
+- [ ] Repo URL ready to share (drop in the Google Drive folder
+      alongside the MP4)
+- [ ] Both `STRATEGY.md` and `ARCHITECTURE.md` skimmable in <2 min if
+      Isabela opens them after watching
+
+## Files Isabela should also see (drop in the same Drive folder)
+
+```
+makerschallenge.zip               or  github repo url
+├── README.md                      — pitch + how to run
+├── ARCHITECTURE.md                — system map + storage decision + ROI math
+├── STRATEGY.md                    — three pillars addressed
+├── DEMO_SCRIPT.md                 — this file (so she can verify the demo
+│                                    was scripted, not stitched)
+├── n8n/zolvo_outbound.workflow.json   — importable workflow
+└── tests/__snapshots__/bocaza-foods.expected.md   — golden email exemplar
+```
