@@ -16,7 +16,7 @@
  *   pnpm tsx scripts/simulate-reply.ts --intent objection_pricing  # force intent
  */
 
-import { addDays, setHours, setMinutes, setSeconds, setMilliseconds } from "date-fns";
+import { addDays } from "date-fns";
 import { loadConfig } from "../src/config.js";
 import { logger } from "../src/logger.js";
 import { getSupabase } from "../src/db/client.js";
@@ -116,18 +116,49 @@ async function callCalcom(args: {
   return json.data ?? json;
 }
 
-function nextBusinessDayAt(hour: number): Date {
-  // Returns a Date at the given UTC hour on the next business day. The Cal.com
-  // API expects ISO 8601 UTC; the user's calendar normalizes via timeZone.
-  let candidate = addDays(new Date(), 1);
-  const day = candidate.getDay();
-  if (day === 6) candidate = addDays(candidate, 2); // Sat → Mon
-  if (day === 0) candidate = addDays(candidate, 1); // Sun → Mon
-  candidate = setHours(candidate, hour);
-  candidate = setMinutes(candidate, 0);
-  candidate = setSeconds(candidate, 0);
-  candidate = setMilliseconds(candidate, 0);
-  return candidate;
+interface CalcomSlotsResponse {
+  data: {
+    slots: Record<string, Array<{ time: string }>>;
+  };
+}
+
+/**
+ * Query Cal.com /v2/slots/available and return the first free slot in the
+ * next `daysAhead` days. The API already filters out booked slots and
+ * times outside the host's schedule, so the first result is always safe
+ * to book against (modulo a race between query and POST /bookings).
+ */
+async function findFirstAvailableSlot(daysAhead = 7): Promise<string> {
+  const cfg = loadConfig();
+  if (cfg.CALCOM_API_KEY === undefined || cfg.CALCOM_EVENT_TYPE_ID === undefined) {
+    throw new FatalError("Cal.com creds missing (CALCOM_API_KEY / CALCOM_EVENT_TYPE_ID)");
+  }
+  const start = new Date();
+  const end = addDays(start, daysAhead);
+  const url = new URL("https://api.cal.com/v2/slots/available");
+  url.searchParams.set("eventTypeId", cfg.CALCOM_EVENT_TYPE_ID);
+  url.searchParams.set("startTime", start.toISOString());
+  url.searchParams.set("endTime", end.toISOString());
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      Authorization: `Bearer ${cfg.CALCOM_API_KEY}`,
+      "cal-api-version": "2024-08-13"
+    }
+  });
+
+  if (!response.ok) {
+    throw new FatalError(`Cal.com slots query ${response.status}: ${await response.text()}`);
+  }
+
+  const json = (await response.json()) as CalcomSlotsResponse;
+  const days = Object.keys(json.data?.slots ?? {}).sort();
+  for (const day of days) {
+    const slots = json.data.slots[day] ?? [];
+    const first = slots[0];
+    if (first !== undefined) return first.time;
+  }
+  throw new FatalError(`No available Cal.com slots in the next ${daysAhead} days`);
 }
 
 async function findLatestContactedLeadId(): Promise<string | null> {
@@ -246,11 +277,18 @@ async function main(): Promise<void> {
   }
 
   section("Step 5 — Cal.com bookMeeting");
-  const startCandidate = nextBusinessDayAt(15);
-  const startIso = startCandidate.toISOString();
+  let startIso: string;
+  try {
+    startIso = await findFirstAvailableSlot(7);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Could not find an available slot: ${message}\n`);
+    process.exitCode = 1;
+    return;
+  }
   process.stdout.write(
     `attendee  : ${lead.decision_maker_name} <${lead.decision_maker_email}>\n` +
-      `slot      : ${startIso}\n` +
+      `slot      : ${startIso} (first available)\n` +
       `event_id  : ${cfg.CALCOM_EVENT_TYPE_ID ?? "(missing)"}\n`
   );
 
